@@ -1,4 +1,4 @@
-import { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
+import React, { useEffect, useRef, useImperativeHandle, forwardRef, useState } from 'react';
 import * as THREE from 'three';
 import {
   createCuteTeddyBear,
@@ -9,6 +9,7 @@ import {
   TeddyBearParts,
   ButterflyInstance,
 } from './ProceduralModels';
+import { createSafeRenderer, disposeSceneResources } from './webglUtils';
 
 export interface ComfortWorldHandle {
   triggerVirtualHug: () => void;
@@ -19,15 +20,37 @@ interface ComfortWorldSceneProps {
   onObjectClicked?: (name: string) => void;
 }
 
+export const ComfortWorldFallback: React.FC<{ onHugClick?: () => void }> = ({ onHugClick }) => (
+  <div
+    onClick={onHugClick}
+    className="w-full h-full min-h-[400px] sm:min-h-[500px] md:min-h-[600px] flex flex-col items-center justify-center relative cursor-pointer select-none rounded-2xl bg-gradient-to-b from-[#FFF8F0]/70 via-[#FDEDF3]/80 to-[#D8C9F5]/40 p-6 text-center"
+  >
+    <div className="flex items-center gap-4 text-4xl sm:text-5xl mb-4">
+      <span className="animate-float-slow">🌸</span>
+      <span className="text-7xl sm:text-8xl animate-pulse-subtle">🧸</span>
+      <span className="animate-float-slow">🦋</span>
+    </div>
+    <p className="text-sm font-semibold text-[#54354D]/80 max-w-xs">
+      Tap the button below to receive a giant warm hug 💗
+    </p>
+  </div>
+);
+
 export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldSceneProps>(
   ({ onHugTriggered, onObjectClicked }, ref) => {
     const mountRef = useRef<HTMLDivElement>(null);
     const teddyRef = useRef<TeddyBearParts | null>(null);
-    const triggerHugRef = useRef<() => void>(() => {});
+    const triggerHugRef = useRef<(notifyParent?: boolean) => void>(() => {});
+    const onHugTriggeredRef = useRef(onHugTriggered);
+    const onObjectClickedRef = useRef(onObjectClicked);
+    const [webglUnavailable, setWebglUnavailable] = useState(false);
+
+    onHugTriggeredRef.current = onHugTriggered;
+    onObjectClickedRef.current = onObjectClicked;
 
     useImperativeHandle(ref, () => ({
       triggerVirtualHug: () => {
-        triggerHugRef.current();
+        triggerHugRef.current(false);
       },
     }));
 
@@ -35,26 +58,27 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
       const container = mountRef.current;
       if (!container) return;
 
-      const scene = new THREE.Scene();
+      const setup = createSafeRenderer(container, { shadows: true });
+      if (!setup) {
+        setWebglUnavailable(true);
+        return;
+      }
 
-      const camera = new THREE.PerspectiveCamera(
-        45,
-        container.clientWidth / container.clientHeight,
-        0.1,
-        100
-      );
+      const { renderer, isMobile } = setup;
+      const width = container.clientWidth || 320;
+      const height = container.clientHeight || 420;
+
+      const scene = new THREE.Scene();
+      const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
       camera.position.set(0, 0.5, 7);
 
-      const renderer = new THREE.WebGLRenderer({
-        alpha: true,
-        antialias: true,
-        powerPreference: 'high-performance',
-      });
-      renderer.setSize(container.clientWidth, container.clientHeight);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-      renderer.shadowMap.enabled = true;
-      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
       container.appendChild(renderer.domElement);
+
+      const handleContextLost = (e: Event) => {
+        e.preventDefault();
+        setWebglUnavailable(true);
+      };
+      renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
 
       // Lights
       const ambientLight = new THREE.AmbientLight(0xfff0f5, 1.3);
@@ -62,7 +86,9 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
 
       const sunLight = new THREE.DirectionalLight(0xfff8f0, 1.6);
       sunLight.position.set(5, 8, 6);
-      sunLight.castShadow = true;
+      if (!isMobile) {
+        sunLight.castShadow = true;
+      }
       scene.add(sunLight);
 
       const softLavenderLight = new THREE.PointLight(0xd8c9f5, 1.4, 12);
@@ -97,7 +123,8 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
 
       // Dreamy Animated Clouds in background
       const clouds: { group: THREE.Group; initialX: number; speed: number; y: number }[] = [];
-      for (let i = 0; i < 5; i++) {
+      const cloudCount = isMobile ? 3 : 5;
+      for (let i = 0; i < cloudCount; i++) {
         const cloud = createCloudMesh(i % 2 === 0 ? 0xfff8f0 : 0xfdf0f5);
         const x = (i - 2) * 2.8 + (Math.random() - 0.5) * 1;
         const y = 1.6 + (Math.random() - 0.5) * 1.5;
@@ -116,7 +143,8 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
       // Floating Flowers
       const flowers: { group: THREE.Group; initialPos: THREE.Vector3; speed: number }[] = [];
       const flowerColors = [0xf8c8dc, 0xd8c9f5, 0xffb6c1, 0xffe4e1];
-      for (let i = 0; i < 7; i++) {
+      const flowerCount = isMobile ? 5 : 7;
+      for (let i = 0; i < flowerCount; i++) {
         const flower = createFlowerMesh(flowerColors[i % flowerColors.length]);
         const pos = new THREE.Vector3(
           (Math.random() - 0.5) * 6,
@@ -177,7 +205,7 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
 
       let hugTimeoutId: number | null = null;
 
-      const triggerVirtualHug = () => {
+      const triggerVirtualHug = (notifyParent: boolean = true) => {
         teddy.setHugState(true);
         spawnHugHearts();
 
@@ -186,7 +214,9 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
           teddy.setHugState(false);
         }, 5500);
 
-        if (onHugTriggered) onHugTriggered();
+        if (notifyParent) {
+          onHugTriggeredRef.current?.();
+        }
       };
 
       triggerHugRef.current = triggerVirtualHug;
@@ -199,54 +229,51 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
 
       const handleMouseMove = (e: MouseEvent) => {
         const rect = container.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
         const normX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         const normY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
         mouseX = normX;
         mouseY = normY;
 
-        // Position heart in 3D world near cursor
         targetHeartX = normX * 2.8;
         targetHeartY = normY * 1.8 + 0.5;
       };
 
-      window.addEventListener('mousemove', handleMouseMove);
+      window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
-      // Interactive Click on 3D elements
       const raycaster = new THREE.Raycaster();
       const mouseVec = new THREE.Vector2();
 
       const handleClick = (e: MouseEvent) => {
         const rect = container.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
         mouseVec.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
         mouseVec.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
 
         raycaster.setFromCamera(mouseVec, camera);
-        
-        // Check teddy
+
         const teddyHits = raycaster.intersectObjects(teddy.group.children, true);
         if (teddyHits.length > 0) {
-          triggerVirtualHug();
-          if (onObjectClicked) onObjectClicked('teddy');
+          triggerVirtualHug(true);
+          onObjectClickedRef.current?.('teddy');
           return;
         }
 
-        // Check flowers
         for (const f of flowers) {
           const hits = raycaster.intersectObjects(f.group.children, true);
           if (hits.length > 0) {
             f.group.scale.multiplyScalar(1.3);
             setTimeout(() => f.group.scale.divideScalar(1.3), 300);
-            if (onObjectClicked) onObjectClicked('flower');
+            onObjectClickedRef.current?.('flower');
             return;
           }
         }
 
-        // Check butterflies
         for (const b of butterflies) {
           const hits = raycaster.intersectObjects(b.instance.group.children, true);
           if (hits.length > 0) {
             b.height += 0.5;
-            if (onObjectClicked) onObjectClicked('butterfly');
+            onObjectClickedRef.current?.('butterfly');
             return;
           }
         }
@@ -255,17 +282,20 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
       container.addEventListener('click', handleClick);
 
       let isVisible = true;
-      let animationFrameId: number;
+      let animationFrameId = 0;
 
-      const observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            isVisible = entry.isIntersecting;
-          });
-        },
-        { threshold: 0.1 }
-      );
-      observer.observe(container);
+      const observer =
+        typeof IntersectionObserver !== 'undefined'
+          ? new IntersectionObserver(
+              (entries) => {
+                entries.forEach((entry) => {
+                  isVisible = entry.isIntersecting;
+                });
+              },
+              { threshold: 0.05 }
+            )
+          : null;
+      observer?.observe(container);
 
       const clock = new THREE.Clock();
 
@@ -275,15 +305,12 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
 
         const time = clock.getElapsedTime();
 
-        // Update Teddy
         teddy.updateAnimation(time);
 
-        // Subtle camera parallax
         camera.position.x += (mouseX * 0.5 - camera.position.x) * 0.05;
         camera.position.y += (mouseY * 0.3 + 0.5 - camera.position.y) * 0.05;
         camera.lookAt(0, 0, 0);
 
-        // Floating Cursor Heart
         cursorHeart.position.x += (targetHeartX - cursorHeart.position.x) * 0.08;
         cursorHeart.position.y += (targetHeartY - cursorHeart.position.y) * 0.08;
         cursorHeart.rotation.y = time * 1.5;
@@ -291,7 +318,6 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
         const pulse = 1 + Math.sin(time * 4) * 0.1;
         cursorHeart.scale.set(pulse, pulse, pulse);
 
-        // Update Clouds
         clouds.forEach((c) => {
           c.group.position.x += c.speed * 0.005;
           if (c.group.position.x > 5) {
@@ -300,14 +326,12 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
           c.group.position.y = c.y + Math.sin(time * 0.8 + c.initialX) * 0.1;
         });
 
-        // Update Flowers
         flowers.forEach((f) => {
           f.group.position.y = f.initialPos.y + Math.sin(time * f.speed) * 0.3;
           f.group.rotation.y += 0.01;
           f.group.rotation.x = Math.sin(time * 0.8) * 0.2;
         });
 
-        // Update Butterflies
         butterflies.forEach((b) => {
           b.angle += b.speed * 0.015;
           const bx = Math.cos(b.angle) * b.radius;
@@ -315,12 +339,10 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
           const by = b.height + Math.sin(time * 3 + b.angle) * 0.3;
 
           b.instance.group.position.set(bx, by, bz);
-          // Face direction of movement
           b.instance.group.rotation.y = -b.angle - Math.PI / 2;
           b.instance.update(time, 14);
         });
 
-        // Update Hug Hearts
         for (let i = hugHearts.length - 1; i >= 0; i--) {
           const hh = hugHearts[i];
           hh.mesh.position.y += hh.vy;
@@ -333,6 +355,7 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
 
           if (hh.life <= 0) {
             scene.remove(hh.mesh);
+            hh.mesh.geometry.dispose();
             hugHearts.splice(i, 1);
           }
         }
@@ -344,31 +367,45 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
 
       const handleResize = () => {
         if (!container) return;
-        camera.aspect = container.clientWidth / container.clientHeight;
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+        if (!w || !h) return;
+        camera.aspect = w / h;
         camera.updateProjectionMatrix();
-        renderer.setSize(container.clientWidth, container.clientHeight);
+        renderer.setSize(w, h);
       };
 
       window.addEventListener('resize', handleResize);
+      const resizeObserver =
+        typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+      resizeObserver?.observe(container);
 
       return () => {
         if (hugTimeoutId) clearTimeout(hugTimeoutId);
-        observer.disconnect();
+        observer?.disconnect();
+        resizeObserver?.disconnect();
         window.removeEventListener('mousemove', handleMouseMove);
         window.removeEventListener('resize', handleResize);
         container.removeEventListener('click', handleClick);
+        renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
         cancelAnimationFrame(animationFrameId);
+        disposeSceneResources(scene);
         if (container.contains(renderer.domElement)) {
           container.removeChild(renderer.domElement);
         }
         renderer.dispose();
       };
-    }, [onHugTriggered, onObjectClicked]);
+    }, []);
+
+    if (webglUnavailable) {
+      return <ComfortWorldFallback onHugClick={() => onHugTriggeredRef.current?.()} />;
+    }
 
     return (
       <div
         ref={mountRef}
-        className="w-full h-full min-h-[420px] sm:min-h-[500px] md:min-h-[600px] relative cursor-pointer select-none"
+        style={{ touchAction: 'pan-y' }}
+        className="w-full h-full min-h-[400px] sm:min-h-[500px] md:min-h-[600px] relative cursor-pointer select-none"
         title="Interact with the teddy, flowers, or butterflies! 🌸"
       />
     );

@@ -1,32 +1,47 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
 import { createHeartGeometry } from './ProceduralModels';
+import { createSafeRenderer, disposeSceneResources } from './webglUtils';
+
+export const NightSkyFallback: React.FC = () => (
+  <div className="w-full h-full min-h-[380px] sm:min-h-[460px] md:min-h-[540px] relative pointer-events-none select-none overflow-hidden">
+    <div className="absolute top-12 right-12 text-5xl sm:text-6xl opacity-75 animate-float-slow">
+      🌙
+    </div>
+    <div className="absolute top-24 left-12 text-2xl opacity-60 animate-sparkle">✨</div>
+    <div className="absolute bottom-24 right-20 text-2xl opacity-60 animate-sparkle">⭐</div>
+  </div>
+);
 
 export const NightSkyScene: React.FC = () => {
   const mountRef = useRef<HTMLDivElement>(null);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    const scene = new THREE.Scene();
+    const setup = createSafeRenderer(container);
+    if (!setup) {
+      setWebglUnavailable(true);
+      return;
+    }
 
-    const camera = new THREE.PerspectiveCamera(
-      45,
-      container.clientWidth / container.clientHeight,
-      0.1,
-      100
-    );
+    const { renderer, isMobile } = setup;
+    const width = container.clientWidth || 320;
+    const height = container.clientHeight || 420;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     camera.position.set(0, 0, 7.5);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     container.appendChild(renderer.domElement);
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglUnavailable(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
 
     // Deep starry lighting
     const ambientLight = new THREE.AmbientLight(0x2a1e35, 1.5);
@@ -42,9 +57,8 @@ export const NightSkyScene: React.FC = () => {
 
     // 3D Crescent Moon
     const moonGroup = new THREE.Group();
-    moonGroup.position.set(3.2, 2.0, -1.5);
+    moonGroup.position.set(isMobile ? 1.8 : 3.2, 2.0, -1.5);
 
-    // Moon geometry using torus / arc or sculpted shape
     const moonShape = new THREE.Shape();
     moonShape.absarc(0, 0, 1.0, 0, Math.PI * 2, false);
     const moonHole = new THREE.Path();
@@ -91,22 +105,19 @@ export const NightSkyScene: React.FC = () => {
     const heartCenterLight = new THREE.PointLight(0xff4d79, 2.2, 6);
     heartMesh.add(heartCenterLight);
 
-    // Floating Stars (Points & 3D Star Geometries)
-    const starCount = 180;
+    // Floating Stars
+    const starCount = isMobile ? 100 : 180;
     const starPositions = new Float32Array(starCount * 3);
-    const starScales = new Float32Array(starCount);
 
     for (let i = 0; i < starCount; i++) {
       starPositions[i * 3] = (Math.random() - 0.5) * 20;
       starPositions[i * 3 + 1] = (Math.random() - 0.5) * 14;
       starPositions[i * 3 + 2] = -5 + (Math.random() - 0.5) * 8;
-      starScales[i] = Math.random();
     }
 
     const starBuffer = new THREE.BufferGeometry();
     starBuffer.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
 
-    // Star texture
     const sCanvas = document.createElement('canvas');
     sCanvas.width = 32;
     sCanvas.height = 32;
@@ -166,28 +177,31 @@ export const NightSkyScene: React.FC = () => {
       });
     }
 
-    // Parallax
     let mouseX = 0;
     let mouseY = 0;
     const handleMouseMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouseY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
     };
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     let isVisible = true;
-    let animationFrameId: number;
+    let animationFrameId = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          isVisible = entry.isIntersecting;
-        });
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(container);
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                isVisible = entry.isIntersecting;
+              });
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    observer?.observe(container);
 
     const clock = new THREE.Clock();
     let nextShootingStarTime = 2.0;
@@ -198,28 +212,23 @@ export const NightSkyScene: React.FC = () => {
 
       const time = clock.getElapsedTime();
 
-      // Moon gentle rocking & float
       moonGroup.position.y = 2.0 + Math.sin(time * 0.8) * 0.12;
       moonGroup.rotation.y = Math.sin(time * 0.5) * 0.15;
 
-      // Heart breathing & rotation
       const pulse = 1 + Math.sin(time * 2.5) * 0.06;
       heartMesh.scale.set(pulse, pulse, pulse);
       heartMesh.rotation.y = Math.sin(time * 0.8) * 0.35 + mouseX * 0.25;
       heartMesh.rotation.x = Math.sin(time * 0.6) * 0.15 - mouseY * 0.2;
       heartMesh.position.y = -0.2 + Math.sin(time * 1.5) * 0.1;
 
-      // Stars twinkling
       starPoints.rotation.y = time * 0.015;
       starPoints.rotation.x = time * 0.008;
 
-      // Shooting stars spawn
       if (time > nextShootingStarTime) {
         spawnShootingStar();
         nextShootingStarTime = time + 3.0 + Math.random() * 4.0;
       }
 
-      // Update shooting stars
       for (let i = shootingStars.length - 1; i >= 0; i--) {
         const ss = shootingStars[i];
         ss.mesh.position.x += ss.vx;
@@ -229,11 +238,12 @@ export const NightSkyScene: React.FC = () => {
 
         if (ss.life <= 0) {
           scene.remove(ss.mesh);
+          ss.mesh.geometry.dispose();
+          (ss.mesh.material as THREE.Material).dispose();
           shootingStars.splice(i, 1);
         }
       }
 
-      // Parallax camera
       camera.position.x += (mouseX * 0.4 - camera.position.x) * 0.05;
       camera.position.y += (mouseY * 0.3 - camera.position.y) * 0.05;
       camera.lookAt(0, 0, 0);
@@ -245,24 +255,37 @@ export const NightSkyScene: React.FC = () => {
 
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setSize(w, h);
     };
 
     window.addEventListener('resize', handleResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(container);
 
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
+      resizeObserver?.disconnect();
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       cancelAnimationFrame(animationFrameId);
+      disposeSceneResources(scene);
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
       renderer.dispose();
     };
   }, []);
+
+  if (webglUnavailable) {
+    return <NightSkyFallback />;
+  }
 
   return (
     <div

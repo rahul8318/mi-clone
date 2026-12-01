@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
 import { Heart, Sparkles, ChevronDown } from 'lucide-react';
-import { HeroScene } from '../3d/HeroScene';
+import { HeroScene, HeroFallback } from '../3d/HeroScene';
+import { SceneViewport } from '../3d/SceneViewport';
 import confetti from 'canvas-confetti';
 
 interface HeroSectionProps {
@@ -111,7 +112,12 @@ export const HeroSection: React.FC<HeroSectionProps> = ({ onOpenSurprise }) => {
             <div className="absolute inset-0 rounded-3xl bg-gradient-to-tr from-[#F8C8DC]/40 via-[#D8C9F5]/30 to-[#FFF8F0]/80 blur-2xl transform scale-95 pointer-events-none" />
 
             <div className="w-full relative z-10 glass-panel rounded-3xl p-3 border-2 border-[#F8C8DC]/60 shadow-xl overflow-hidden">
-              <HeroScene onTeddyClick={handleTeddyClick} />
+              <SceneViewport
+                fallback={<HeroFallback onClick={handleTeddyClick} />}
+                className="w-full min-h-[360px] sm:min-h-[460px] md:min-h-[520px]"
+              >
+                <HeroScene onTeddyClick={handleTeddyClick} />
+              </SceneViewport>
 
               {/* Heartbeat subtle indicator */}
               <div className="absolute bottom-4 left-1/2 -translate-x-1/2 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-md border border-[#F8C8DC] text-[11px] font-semibold text-[#54354D] shadow-sm flex items-center gap-1.5">

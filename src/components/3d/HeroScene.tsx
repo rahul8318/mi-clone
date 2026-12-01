@@ -1,38 +1,56 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import * as THREE from 'three';
-import { createCuteTeddyBear, createFlowerMesh, TeddyBearParts } from './ProceduralModels';
+import { createCuteTeddyBear, createFlowerMesh } from './ProceduralModels';
+import { createSafeRenderer, disposeSceneResources } from './webglUtils';
 
 interface HeroSceneProps {
   onTeddyClick?: () => void;
 }
 
+export const HeroFallback: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
+  <div
+    onClick={onClick}
+    className="w-full h-full min-h-[360px] sm:min-h-[460px] md:min-h-[520px] flex flex-col items-center justify-center relative cursor-pointer select-none overflow-hidden rounded-2xl bg-gradient-to-b from-[#FFF8F0]/60 via-[#FDEDF3]/70 to-[#D8C9F5]/30"
+  >
+    <div className="relative flex flex-col items-center justify-center animate-float-slow">
+      <div className="text-7xl sm:text-8xl drop-shadow-md">🧸</div>
+      <div className="text-4xl sm:text-5xl -mt-4 animate-pulse-subtle">💗</div>
+    </div>
+    <div className="mt-4 text-xs font-semibold text-[#54354D]/70">
+      Tap for a warm cuddle ✨
+    </div>
+  </div>
+);
+
 export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
   const mountRef = useRef<HTMLDivElement>(null);
-  const teddyPartsRef = useRef<TeddyBearParts | null>(null);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
 
   useEffect(() => {
     const container = mountRef.current;
     if (!container) return;
 
-    // Scene
-    const scene = new THREE.Scene();
+    const setup = createSafeRenderer(container, { shadows: true });
+    if (!setup) {
+      setWebglUnavailable(true);
+      return;
+    }
 
-    // Camera
-    const camera = new THREE.PerspectiveCamera(
-      45,
-      container.clientWidth / container.clientHeight,
-      0.1,
-      100
-    );
+    const { renderer, isMobile } = setup;
+    const width = container.clientWidth || 320;
+    const height = container.clientHeight || 380;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     camera.position.set(0, 0.4, 6.2);
 
-    // Renderer
-    const renderer = new THREE.WebGLRenderer({ alpha: true, antialias: true, powerPreference: 'high-performance' });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglUnavailable(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
 
     // Lighting
     const ambientLight = new THREE.AmbientLight(0xfff5f8, 1.2);
@@ -40,9 +58,11 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
 
     const mainLight = new THREE.DirectionalLight(0xfff0f5, 1.8);
     mainLight.position.set(4, 6, 5);
-    mainLight.castShadow = true;
-    mainLight.shadow.mapSize.width = 1024;
-    mainLight.shadow.mapSize.height = 1024;
+    if (!isMobile) {
+      mainLight.castShadow = true;
+      mainLight.shadow.mapSize.width = 1024;
+      mainLight.shadow.mapSize.height = 1024;
+    }
     scene.add(mainLight);
 
     const rimLight = new THREE.DirectionalLight(0xd8c9f5, 1.0);
@@ -57,17 +77,17 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
     const teddy = createCuteTeddyBear();
     teddy.group.position.set(0, -0.7, 0);
     scene.add(teddy.group);
-    teddyPartsRef.current = teddy;
 
     // Floating 3D Flowers
     const flowers: { group: THREE.Group; initialY: number; speed: number; rotSpeed: { x: number; y: number; z: number } }[] = [];
     const flowerColors = [0xf8c8dc, 0xd8c9f5, 0xefa6b8, 0xffe4e1];
-    
-    for (let i = 0; i < 9; i++) {
+    const flowerCount = isMobile ? 6 : 9;
+
+    for (let i = 0; i < flowerCount; i++) {
       const color = flowerColors[i % flowerColors.length];
       const flower = createFlowerMesh(color);
-      
-      const angle = (i / 9) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
+
+      const angle = (i / flowerCount) * Math.PI * 2 + (Math.random() - 0.5) * 0.5;
       const radius = 2.4 + Math.random() * 1.5;
       const x = Math.cos(angle) * radius;
       const y = -1.2 + Math.random() * 2.8;
@@ -91,21 +111,18 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
     }
 
     // Tiny Glowing Particles
-    const particleCount = 60;
+    const particleCount = isMobile ? 35 : 60;
     const particleGeometry = new THREE.BufferGeometry();
     const positions = new Float32Array(particleCount * 3);
-    const opacities = new Float32Array(particleCount);
 
     for (let i = 0; i < particleCount; i++) {
       positions[i * 3] = (Math.random() - 0.5) * 8;
       positions[i * 3 + 1] = (Math.random() - 0.5) * 6;
       positions[i * 3 + 2] = (Math.random() - 0.5) * 5;
-      opacities[i] = Math.random();
     }
 
     particleGeometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
 
-    // Particle texture
     const canvas = document.createElement('canvas');
     canvas.width = 32;
     canvas.height = 32;
@@ -139,51 +156,51 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
 
     const handleMouseMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-      const y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
-      mouseX = x;
-      mouseY = y;
+      if (!rect.width || !rect.height) return;
+      mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      mouseY = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
     };
 
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
-    // Raycaster for clicking teddy
     const raycaster = new THREE.Raycaster();
     const mouseVector = new THREE.Vector2();
 
+    let teddyHop = 0;
+
     const handleClick = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       mouseVector.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouseVector.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
 
       raycaster.setFromCamera(mouseVector, camera);
       const intersects = raycaster.intersectObjects(teddy.group.children, true);
 
-      if (intersects.length > 0) {
-        // Trigger little hop animation & notify parent
+      if (intersects.length > 0 || isMobile) {
         teddyHop = 0.35;
-        if (onTeddyClick) onTeddyClick();
+        onTeddyClick?.();
       }
     };
 
     container.addEventListener('click', handleClick);
 
-    let teddyHop = 0;
     let isVisible = true;
-    let animationFrameId: number;
+    let animationFrameId = 0;
 
-    // Intersection Observer to pause rendering when not in view
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          isVisible = entry.isIntersecting;
-        });
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(container);
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                isVisible = entry.isIntersecting;
+              });
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    observer?.observe(container);
 
-    // Animation Loop
     const clock = new THREE.Clock();
 
     const animate = () => {
@@ -191,17 +208,13 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
       if (!isVisible) return;
 
       const time = clock.getElapsedTime();
-
-      // Update Teddy
       teddy.updateAnimation(time);
 
-      // Mouse tracking
       targetRotY = mouseX * 0.35;
       targetRotX = -mouseY * 0.15;
       teddy.group.rotation.y += (targetRotY - teddy.group.rotation.y) * 0.05;
       teddy.group.rotation.x += (targetRotX - teddy.group.rotation.x) * 0.05;
 
-      // Hop physics
       if (teddyHop > 0) {
         teddy.group.position.y = -0.7 + Math.sin(teddyHop * Math.PI) * 0.4;
         teddyHop -= 0.02;
@@ -211,7 +224,6 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
         }
       }
 
-      // Update Flowers
       flowers.forEach((f) => {
         f.group.position.y = f.initialY + Math.sin(time * f.speed) * 0.25;
         f.group.rotation.x += f.rotSpeed.x;
@@ -219,7 +231,6 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
         f.group.rotation.z += f.rotSpeed.z;
       });
 
-      // Update Particles
       const pos = particleGeometry.attributes.position.array as Float32Array;
       for (let i = 0; i < particleCount; i++) {
         pos[i * 3 + 1] += Math.sin(time + i) * 0.003;
@@ -233,22 +244,30 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
 
     animate();
 
-    // Resize Handler
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setSize(w, h);
     };
 
     window.addEventListener('resize', handleResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(container);
 
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
+      resizeObserver?.disconnect();
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
       container.removeEventListener('click', handleClick);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       cancelAnimationFrame(animationFrameId);
+      disposeSceneResources(scene);
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
@@ -256,10 +275,15 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
     };
   }, [onTeddyClick]);
 
+  if (webglUnavailable) {
+    return <HeroFallback onClick={onTeddyClick} />;
+  }
+
   return (
     <div
       ref={mountRef}
-      className="w-full h-full min-h-[380px] sm:min-h-[460px] md:min-h-[520px] relative cursor-pointer select-none"
+      style={{ touchAction: 'pan-y' }}
+      className="w-full h-full min-h-[360px] sm:min-h-[460px] md:min-h-[520px] relative cursor-pointer select-none"
       title="Click the teddy for a warm reaction! 🧸"
     />
   );

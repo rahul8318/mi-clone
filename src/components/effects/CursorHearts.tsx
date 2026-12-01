@@ -13,26 +13,18 @@ export const CursorHearts: React.FC = () => {
   const [particles, setParticles] = useState<HeartParticle[]>([]);
 
   useEffect(() => {
+    if (
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    ) {
+      return;
+    }
+
     let lastTime = 0;
     const colors = ['#F8C8DC', '#D8C9F5', '#EFA6B8', '#FFB6C1', '#FFF0F5'];
     const chars = ['💗', '✨', '🌸', '💖', '🤍'];
 
-    const handlePointerMove = (e: MouseEvent | TouchEvent) => {
-      const now = performance.now();
-      if (now - lastTime < 50) return; // throttle for smooth 60fps performance
-      lastTime = now;
-
-      let clientX = 0;
-      let clientY = 0;
-
-      if ('touches' in e && e.touches.length > 0) {
-        clientX = e.touches[0].clientX;
-        clientY = e.touches[0].clientY;
-      } else if ('clientX' in e) {
-        clientX = e.clientX;
-        clientY = e.clientY;
-      }
-
+    const spawnParticle = (clientX: number, clientY: number) => {
       const id = Date.now() + Math.random();
       const newParticle: HeartParticle = {
         id,
@@ -43,19 +35,36 @@ export const CursorHearts: React.FC = () => {
         char: chars[Math.floor(Math.random() * chars.length)],
       };
 
-      setParticles((prev) => [...prev.slice(-14), newParticle]);
+      setParticles((prev) => [...prev.slice(-12), newParticle]);
 
       setTimeout(() => {
         setParticles((prev) => prev.filter((p) => p.id !== id));
       }, 900);
     };
 
-    window.addEventListener('mousemove', handlePointerMove, { passive: true });
-    window.addEventListener('touchmove', handlePointerMove, { passive: true });
+    const handlePointerMove = (e: PointerEvent) => {
+      // Skip continuous trail during touch drag so mobile scrolling stays 60fps
+      if (e.pointerType !== 'mouse') return;
+      const now = performance.now();
+      if (now - lastTime < 55) return;
+      lastTime = now;
+      spawnParticle(e.clientX, e.clientY);
+    };
+
+    const handleTouchStart = (e: TouchEvent) => {
+      if (e.touches.length === 0) return;
+      const now = performance.now();
+      if (now - lastTime < 120) return;
+      lastTime = now;
+      spawnParticle(e.touches[0].clientX, e.touches[0].clientY);
+    };
+
+    window.addEventListener('pointermove', handlePointerMove, { passive: true });
+    window.addEventListener('touchstart', handleTouchStart, { passive: true });
 
     return () => {
-      window.removeEventListener('mousemove', handlePointerMove);
-      window.removeEventListener('touchmove', handlePointerMove);
+      window.removeEventListener('pointermove', handlePointerMove);
+      window.removeEventListener('touchstart', handleTouchStart);
     };
   }, []);
 

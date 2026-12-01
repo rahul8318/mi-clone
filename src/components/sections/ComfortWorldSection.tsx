@@ -1,18 +1,17 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Heart, Sparkles, Sun } from 'lucide-react';
-import { ComfortWorldScene, ComfortWorldHandle } from '../3d/ComfortWorldScene';
+import { ComfortWorldScene, ComfortWorldHandle, ComfortWorldFallback } from '../3d/ComfortWorldScene';
+import { SceneViewport } from '../3d/SceneViewport';
 import confetti from 'canvas-confetti';
 
 export const ComfortWorldSection: React.FC = () => {
   const sceneRef = useRef<ComfortWorldHandle | null>(null);
+  const hugBannerTimeoutRef = useRef<number | null>(null);
   const [hugMessageActive, setHugMessageActive] = useState<boolean>(false);
   const [interactiveToast, setInteractiveToast] = useState<string | null>(null);
 
-  const handleVirtualHugClick = () => {
-    if (sceneRef.current) {
-      sceneRef.current.triggerVirtualHug();
-    }
+  const showHugCelebration = useCallback(() => {
     setHugMessageActive(true);
 
     confetti({
@@ -22,14 +21,22 @@ export const ComfortWorldSection: React.FC = () => {
       colors: ['#F8C8DC', '#EFA6B8', '#D8C9F5', '#FFB6C1', '#FFF8F0'],
     });
 
-    setTimeout(() => {
+    if (hugBannerTimeoutRef.current) {
+      clearTimeout(hugBannerTimeoutRef.current);
+    }
+    hugBannerTimeoutRef.current = window.setTimeout(() => {
       setHugMessageActive(false);
     }, 6500);
+  }, []);
+
+  const handleVirtualHugClick = () => {
+    sceneRef.current?.triggerVirtualHug();
+    showHugCelebration();
   };
 
-  const handleObjectClick = (type: string) => {
+  const handleObjectClick = useCallback((type: string) => {
     if (type === 'teddy') {
-      handleVirtualHugClick();
+      showHugCelebration();
     } else if (type === 'flower') {
       setInteractiveToast('🌸 The flower petals showered you with love!');
       setTimeout(() => setInteractiveToast(null), 2500);
@@ -37,7 +44,7 @@ export const ComfortWorldSection: React.FC = () => {
       setInteractiveToast('🦋 A dreamy butterfly whispered: You are doing great today!');
       setTimeout(() => setInteractiveToast(null), 2500);
     }
-  };
+  }, [showHugCelebration]);
 
   return (
     <section
@@ -122,11 +129,16 @@ export const ComfortWorldSection: React.FC = () => {
           </AnimatePresence>
 
           {/* WebGL Scene */}
-          <ComfortWorldScene
-            ref={sceneRef}
-            onHugTriggered={handleVirtualHugClick}
-            onObjectClicked={handleObjectClick}
-          />
+          <SceneViewport
+            fallback={<ComfortWorldFallback onHugClick={handleVirtualHugClick} />}
+            className="w-full min-h-[400px] sm:min-h-[500px] md:min-h-[600px]"
+          >
+            <ComfortWorldScene
+              ref={sceneRef}
+              onHugTriggered={showHugCelebration}
+              onObjectClicked={handleObjectClick}
+            />
+          </SceneViewport>
         </div>
       </div>
     </section>

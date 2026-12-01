@@ -1,3 +1,4 @@
+import { useState, useCallback } from 'react';
 import { Navbar } from './components/sections/Navbar';
 import { HeroSection } from './components/sections/HeroSection';
 import { LetterSection } from './components/sections/LetterSection';
@@ -10,8 +11,15 @@ import { FinalSection } from './components/sections/FinalSection';
 import { Footer } from './components/sections/Footer';
 import { CursorHearts } from './components/effects/CursorHearts';
 import { AudioController } from './components/audio/AudioController';
+import { ErrorBoundary } from './components/ErrorBoundary';
 
 export function App() {
+  const [isAudioPlaying, setIsAudioPlaying] = useState<boolean>(false);
+
+  const handleToggleAudio = useCallback(() => {
+    setIsAudioPlaying((prev) => !prev);
+  }, []);
+
   const handleOpenSurprise = () => {
     const letterElem = document.getElementById('letter');
     if (letterElem) {
@@ -20,43 +28,45 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FFF8F0] text-[#54354D] relative selection:bg-[#F8C8DC] selection:text-[#54354D]">
-      {/* Interactive Cursor Hearts Particle Trail */}
-      <CursorHearts />
+    <ErrorBoundary>
+      <div className="min-h-screen bg-[#FFF8F0] text-[#54354D] relative selection:bg-[#F8C8DC] selection:text-[#54354D] overflow-x-hidden">
+        {/* Interactive Cursor Hearts Particle Trail */}
+        <CursorHearts />
 
-      {/* Floating Audio Controller */}
-      <AudioController />
+        {/* Floating Audio Controller */}
+        <AudioController isPlaying={isAudioPlaying} onTogglePlay={handleToggleAudio} />
 
-      {/* Top Floating Glass Navigation */}
-      <Navbar />
+        {/* Top Floating Glass Navigation */}
+        <Navbar />
 
-      {/* 1. Hero Section - A Warm Hug with 3D Teddy */}
-      <HeroSection onOpenSurprise={handleOpenSurprise} />
+        {/* 1. Hero Section - A Warm Hug with 3D Teddy */}
+        <HeroSection onOpenSurprise={handleOpenSurprise} />
 
-      {/* 2. Deep Emotional Message Section - Handwritten Reveal */}
-      <LetterSection />
+        {/* 2. Deep Emotional Message Section - Handwritten Reveal */}
+        <LetterSection />
 
-      {/* 3. Interactive 3D Comfort World & Virtual Hug */}
-      <ComfortWorldSection />
+        {/* 3. Interactive 3D Comfort World & Virtual Hug */}
+        <ComfortWorldSection />
 
-      {/* 4. Your Little Comfort Menu - 6 Options */}
-      <ComfortMenuSection />
+        {/* 4. Your Little Comfort Menu - 6 Options */}
+        <ComfortMenuSection onTriggerAudio={handleToggleAudio} />
 
-      {/* 5. Period Care Kit & Calming Station */}
-      <CareKitSection />
+        {/* 5. Period Care Kit & Calming Station */}
+        <CareKitSection />
 
-      {/* 6. Reasons Why You're Special - 3D Tilt Heart Cards */}
-      <SpecialReasonsSection />
+        {/* 6. Reasons Why You're Special - 3D Tilt Heart Cards */}
+        <SpecialReasonsSection />
 
-      {/* 7. A Little Surprise - 3D Interactive Gift Box */}
-      <SurpriseSection />
+        {/* 7. A Little Surprise - 3D Interactive Gift Box */}
+        <SurpriseSection />
 
-      {/* 8. Final Section - Cinematic Starry Sky & Moon */}
-      <FinalSection />
+        {/* 8. Final Section - Cinematic Starry Sky & Moon */}
+        <FinalSection />
 
-      {/* Footer */}
-      <Footer />
-    </div>
+        {/* Footer */}
+        <Footer />
+      </div>
+    </ErrorBoundary>
   );
 }
 

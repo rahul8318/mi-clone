@@ -1,7 +1,8 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Moon, ArrowUp } from 'lucide-react';
-import { NightSkyScene } from '../3d/NightSkyScene';
+import { NightSkyScene, NightSkyFallback } from '../3d/NightSkyScene';
+import { SceneViewport } from '../3d/SceneViewport';
 
 export const FinalSection: React.FC = () => {
   const handleReplay = () => {
@@ -18,7 +19,9 @@ export const FinalSection: React.FC = () => {
     >
       {/* 3D Night Sky with Moon, Twinkling Stars & Beating 3D Heart */}
       <div className="absolute inset-0 z-0">
-        <NightSkyScene />
+        <SceneViewport fallback={<NightSkyFallback />} className="w-full h-full">
+          <NightSkyScene />
+        </SceneViewport>
       </div>
 
       {/* Deep starry radial overlay to ensure crystal clear readability of text */}

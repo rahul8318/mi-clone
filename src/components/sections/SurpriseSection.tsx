@@ -1,19 +1,22 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useCallback } from 'react';
 import { Gift, Sparkles, Heart } from 'lucide-react';
-import { GiftBoxScene, GiftBoxHandle } from '../3d/GiftBoxScene';
+import { GiftBoxScene, GiftBoxHandle, GiftBoxFallback } from '../3d/GiftBoxScene';
+import { SceneViewport } from '../3d/SceneViewport';
 import { SurpriseModal } from '../modals/SurpriseModal';
 
 export const SurpriseSection: React.FC = () => {
   const [isModalOpen, setIsModalOpen] = useState<boolean>(false);
   const giftBoxHandleRef = useRef<GiftBoxHandle | null>(null);
 
-  const handleBoxOpen = () => {
+  const handleBoxOpen = useCallback(() => {
     setIsModalOpen(true);
-  };
+  }, []);
 
   const handleManualOpenClick = () => {
     if (giftBoxHandleRef.current) {
       giftBoxHandleRef.current.open();
+    } else {
+      setIsModalOpen(true);
     }
   };
 
@@ -59,7 +62,12 @@ export const SurpriseSection: React.FC = () => {
             <span>Click directly on the box to untie the ribbon!</span>
           </div>
 
-          <GiftBoxScene ref={giftBoxHandleRef} onBoxOpen={handleBoxOpen} />
+          <SceneViewport
+            fallback={<GiftBoxFallback onClick={handleBoxOpen} />}
+            className="w-full min-h-[340px] sm:min-h-[420px] md:min-h-[480px]"
+          >
+            <GiftBoxScene ref={giftBoxHandleRef} onBoxOpen={handleBoxOpen} />
+          </SceneViewport>
         </div>
 
         {/* Fallback button if she prefers button click */}

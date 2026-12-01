@@ -1,6 +1,7 @@
-import { useEffect, useRef, useImperativeHandle, forwardRef } from 'react';
+import React, { useEffect, useRef, useImperativeHandle, forwardRef, useState } from 'react';
 import * as THREE from 'three';
 import { create3DGiftBox, createHeartGeometry, GiftBoxParts } from './ProceduralModels';
+import { createSafeRenderer, disposeSceneResources } from './webglUtils';
 import confetti from 'canvas-confetti';
 
 export interface GiftBoxHandle {
@@ -12,11 +13,27 @@ interface GiftBoxSceneProps {
   onBoxOpen?: () => void;
 }
 
+export const GiftBoxFallback: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
+  <div
+    onClick={onClick}
+    className="w-full h-[340px] sm:h-[420px] md:h-[480px] flex flex-col items-center justify-center relative cursor-pointer select-none rounded-2xl bg-gradient-to-b from-[#FFF8F0]/60 via-[#FDEDF3]/75 to-[#F8C8DC]/30"
+  >
+    <div className="text-7xl sm:text-8xl animate-float-slow drop-shadow-md">🎁</div>
+    <p className="mt-4 text-xs font-semibold text-[#54354D]/75">
+      Tap to unwrap your surprise 💗
+    </p>
+  </div>
+);
+
 export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBoxOpen }, ref) => {
   const mountRef = useRef<HTMLDivElement>(null);
   const giftBoxRef = useRef<GiftBoxParts | null>(null);
   const triggerOpenRef = useRef<() => void>(() => {});
   const triggerResetRef = useRef<() => void>(() => {});
+  const onBoxOpenRef = useRef(onBoxOpen);
+  const [webglUnavailable, setWebglUnavailable] = useState(false);
+
+  onBoxOpenRef.current = onBoxOpen;
 
   useImperativeHandle(ref, () => ({
     open: () => {
@@ -31,27 +48,28 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
     const container = mountRef.current;
     if (!container) return;
 
-    const scene = new THREE.Scene();
+    const setup = createSafeRenderer(container, { shadows: true });
+    if (!setup) {
+      setWebglUnavailable(true);
+      return;
+    }
 
-    const camera = new THREE.PerspectiveCamera(
-      45,
-      container.clientWidth / container.clientHeight,
-      0.1,
-      100
-    );
+    const { renderer, isMobile } = setup;
+    const width = container.clientWidth || 320;
+    const height = container.clientHeight || 360;
+
+    const scene = new THREE.Scene();
+    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
     camera.position.set(0, 1.8, 5.2);
     camera.lookAt(0, 0.7, 0);
 
-    const renderer = new THREE.WebGLRenderer({
-      alpha: true,
-      antialias: true,
-      powerPreference: 'high-performance',
-    });
-    renderer.setSize(container.clientWidth, container.clientHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     container.appendChild(renderer.domElement);
+
+    const handleContextLost = (e: Event) => {
+      e.preventDefault();
+      setWebglUnavailable(true);
+    };
+    renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
 
     // Lights
     const ambientLight = new THREE.AmbientLight(0xfff5f8, 1.4);
@@ -59,7 +77,9 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
 
     const keyLight = new THREE.DirectionalLight(0xffffff, 1.8);
     keyLight.position.set(3, 6, 4);
-    keyLight.castShadow = true;
+    if (!isMobile) {
+      keyLight.castShadow = true;
+    }
     scene.add(keyLight);
 
     const fillLight = new THREE.PointLight(0xf8c8dc, 1.6, 8);
@@ -83,7 +103,6 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
     scene.add(giftBox.group);
     giftBoxRef.current = giftBox;
 
-    // Bursting 3D hearts & petals from inside the box
     interface BurstItem {
       mesh: THREE.Mesh;
       velocity: THREE.Vector3;
@@ -109,8 +128,8 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
     let isBoxOpened = false;
 
     function burstInsideBox() {
-      // 3D Three.js bursting particles
-      for (let i = 0; i < 28; i++) {
+      const count = isMobile ? 16 : 28;
+      for (let i = 0; i < count; i++) {
         const isHeart = Math.random() > 0.4;
         let mesh: THREE.Mesh;
 
@@ -148,9 +167,8 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
         burstItems.push({ mesh, velocity, rotVelocity, life: 1.0 });
       }
 
-      // Also trigger a shower of pastel confetti
       confetti({
-        particleCount: 50,
+        particleCount: isMobile ? 30 : 50,
         spread: 70,
         origin: { y: 0.65 },
         colors: ['#F8C8DC', '#D8C9F5', '#EFA6B8', '#FFF8F0', '#FF69B4'],
@@ -164,7 +182,7 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
       burstInsideBox();
 
       setTimeout(() => {
-        if (onBoxOpen) onBoxOpen();
+        onBoxOpenRef.current?.();
       }, 700);
     };
 
@@ -176,45 +194,48 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
     triggerOpenRef.current = openBox;
     triggerResetRef.current = resetBox;
 
-    // Click on Box
     const raycaster = new THREE.Raycaster();
     const mouseVector = new THREE.Vector2();
 
     const handleClick = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
       mouseVector.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
       mouseVector.y = -(((e.clientY - rect.top) / rect.height) * 2 - 1);
 
       raycaster.setFromCamera(mouseVector, camera);
       const hits = raycaster.intersectObjects(giftBox.group.children, true);
 
-      if (hits.length > 0) {
+      if (hits.length > 0 || isMobile) {
         openBox();
       }
     };
 
     container.addEventListener('click', handleClick);
 
-    // Parallax
     let mouseX = 0;
     const handleMouseMove = (e: MouseEvent) => {
       const rect = container.getBoundingClientRect();
+      if (!rect.width) return;
       mouseX = ((e.clientX - rect.left) / rect.width) * 2 - 1;
     };
-    window.addEventListener('mousemove', handleMouseMove);
+    window.addEventListener('mousemove', handleMouseMove, { passive: true });
 
     let isVisible = true;
-    let animationFrameId: number;
+    let animationFrameId = 0;
 
-    const observer = new IntersectionObserver(
-      (entries) => {
-        entries.forEach((entry) => {
-          isVisible = entry.isIntersecting;
-        });
-      },
-      { threshold: 0.1 }
-    );
-    observer.observe(container);
+    const observer =
+      typeof IntersectionObserver !== 'undefined'
+        ? new IntersectionObserver(
+            (entries) => {
+              entries.forEach((entry) => {
+                isVisible = entry.isIntersecting;
+              });
+            },
+            { threshold: 0.05 }
+          )
+        : null;
+    observer?.observe(container);
 
     const clock = new THREE.Clock();
 
@@ -223,19 +244,15 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
       if (!isVisible) return;
 
       const time = clock.getElapsedTime();
-
-      // Gift Box animation
       giftBox.update(time);
 
-      // Subtle float & rotation
       giftBox.group.position.y = Math.sin(time * 1.8) * 0.05;
       giftBox.group.rotation.y = time * 0.25 + mouseX * 0.4;
 
-      // Update Burst items
       for (let i = burstItems.length - 1; i >= 0; i--) {
         const item = burstItems[i];
         item.mesh.position.add(item.velocity);
-        item.velocity.y -= 0.0018; // gravity
+        item.velocity.y -= 0.0018;
         item.mesh.rotation.x += item.rotVelocity.x;
         item.mesh.rotation.y += item.rotVelocity.y;
         item.mesh.rotation.z += item.rotVelocity.z;
@@ -246,6 +263,7 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
 
         if (item.life <= 0) {
           scene.remove(item.mesh);
+          item.mesh.geometry.dispose();
           burstItems.splice(i, 1);
         }
       }
@@ -257,30 +275,44 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
 
     const handleResize = () => {
       if (!container) return;
-      camera.aspect = container.clientWidth / container.clientHeight;
+      const w = container.clientWidth;
+      const h = container.clientHeight;
+      if (!w || !h) return;
+      camera.aspect = w / h;
       camera.updateProjectionMatrix();
-      renderer.setSize(container.clientWidth, container.clientHeight);
+      renderer.setSize(w, h);
     };
 
     window.addEventListener('resize', handleResize);
+    const resizeObserver =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(handleResize) : null;
+    resizeObserver?.observe(container);
 
     return () => {
-      observer.disconnect();
+      observer?.disconnect();
+      resizeObserver?.disconnect();
       window.removeEventListener('mousemove', handleMouseMove);
       window.removeEventListener('resize', handleResize);
       container.removeEventListener('click', handleClick);
+      renderer.domElement.removeEventListener('webglcontextlost', handleContextLost);
       cancelAnimationFrame(animationFrameId);
+      disposeSceneResources(scene);
       if (container.contains(renderer.domElement)) {
         container.removeChild(renderer.domElement);
       }
       renderer.dispose();
     };
-  }, [onBoxOpen]);
+  }, []);
+
+  if (webglUnavailable) {
+    return <GiftBoxFallback onClick={() => onBoxOpenRef.current?.()} />;
+  }
 
   return (
     <div
       ref={mountRef}
-      className="w-full h-[360px] sm:h-[420px] md:h-[480px] relative cursor-pointer select-none"
+      style={{ touchAction: 'pan-y' }}
+      className="w-full h-[340px] sm:h-[420px] md:h-[480px] relative cursor-pointer select-none"
       title="Click the gift box to open your surprise! 🎁"
     />
   );
