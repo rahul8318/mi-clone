@@ -109,31 +109,31 @@ export const AudioController: React.FC<AudioControllerProps> = ({
 
   return (
     <div className="fixed bottom-5 right-5 z-40 flex items-center">
-      <div className="glass-panel px-3.5 py-2.5 rounded-full flex items-center gap-2.5 shadow-lg border border-[#F8C8DC]/60 backdrop-blur-md">
+      <div className="glass-panel px-3.5 py-2.5 rounded-full flex items-center gap-2.5 shadow-lg border border-[#E07A5F]/30 backdrop-blur-md">
         <button
           onClick={handleToggle}
-          className="w-9 h-9 rounded-full bg-gradient-to-tr from-[#EFA6B8] to-[#F8C8DC] text-[#54354D] flex items-center justify-center transition-transform hover:scale-110 active:scale-95 shadow-sm"
-          title={isPlaying ? 'Pause calming lullaby' : 'Play calming lullaby'}
-          aria-label={isPlaying ? 'Pause calming lullaby' : 'Play calming lullaby'}
+          className="w-9 h-9 rounded-full bg-[#E07A5F] hover:bg-[#C85F45] text-[#FFFDF8] flex items-center justify-center transition-all hover:scale-110 active:scale-95 shadow-sm"
+          title={isPlaying ? 'Pause gentle chimes' : 'Play gentle chimes'}
+          aria-label={isPlaying ? 'Pause gentle chimes' : 'Play gentle chimes'}
         >
-          {isPlaying ? <Volume2 size={18} /> : <VolumeX size={18} />}
+          {isPlaying ? <Volume2 size={17} /> : <VolumeX size={17} />}
         </button>
 
         <div className="hidden sm:flex flex-col pr-1">
-          <span className="text-xs font-semibold text-[#54354D] flex items-center gap-1">
-            <Music size={12} className="text-[#EFA6B8] animate-bounce" />
-            {isPlaying ? 'Soothing Ambience' : 'Calm Music'}
+          <span className="text-xs font-bold text-[#2D2422] flex items-center gap-1">
+            <Music size={12} className="text-[#E07A5F]" />
+            {isPlaying ? 'Cozy Chimes On' : 'Evening Chimes'}
           </span>
-          <span className="text-[10px] text-[#54354D]/70">
-            {isPlaying ? 'Playing gentle melody' : 'Tap to relax'}
+          <span className="text-[10px] text-[#2D2422]/65">
+            {isPlaying ? 'Soft lullaby playing' : 'Tap for calm sound'}
           </span>
         </div>
 
         {isPlaying && (
           <div className="flex items-center gap-1 pl-1">
-            <span className="w-1 h-3 bg-[#EFA6B8] rounded-full animate-pulse" />
-            <span className="w-1 h-5 bg-[#D8C9F5] rounded-full animate-pulse delay-100" />
-            <span className="w-1 h-2 bg-[#EFA6B8] rounded-full animate-pulse delay-200" />
+            <span className="w-1 h-3 bg-[#E07A5F] rounded-full animate-pulse" />
+            <span className="w-1 h-5 bg-[#84A98C] rounded-full animate-pulse delay-100" />
+            <span className="w-1 h-2 bg-[#F2A679] rounded-full animate-pulse delay-200" />
           </div>
         )}
       </div>

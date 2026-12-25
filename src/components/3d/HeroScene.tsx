@@ -10,14 +10,14 @@ interface HeroSceneProps {
 export const HeroFallback: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
   <div
     onClick={onClick}
-    className="w-full h-full min-h-[360px] sm:min-h-[460px] md:min-h-[520px] flex flex-col items-center justify-center relative cursor-pointer select-none overflow-hidden rounded-2xl bg-gradient-to-b from-[#FFF8F0]/60 via-[#FDEDF3]/70 to-[#D8C9F5]/30"
+    className="w-full h-full min-h-[360px] sm:min-h-[450px] md:min-h-[510px] flex flex-col items-center justify-center relative cursor-pointer select-none overflow-hidden rounded-t-[160px] rounded-b-[32px] bg-gradient-to-b from-[#FCF7F0]/70 via-[#FDEEE1]/80 to-[#CADBC8]/40"
   >
     <div className="relative flex flex-col items-center justify-center animate-float-slow">
       <div className="text-7xl sm:text-8xl drop-shadow-md">🧸</div>
-      <div className="text-4xl sm:text-5xl -mt-4 animate-pulse-subtle">💗</div>
+      <div className="text-4xl sm:text-5xl -mt-4 animate-pulse-subtle">🧡</div>
     </div>
-    <div className="mt-4 text-xs font-semibold text-[#54354D]/70">
-      Tap for a warm cuddle ✨
+    <div className="mt-4 text-xs font-semibold text-[#2D2422]/70">
+      Tap for a warm note ✨
     </div>
   </div>
 );
@@ -65,11 +65,11 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
     }
     scene.add(mainLight);
 
-    const rimLight = new THREE.DirectionalLight(0xd8c9f5, 1.0);
+    const rimLight = new THREE.DirectionalLight(0x84a98c, 1.0);
     rimLight.position.set(-5, 3, -3);
     scene.add(rimLight);
 
-    const warmFill = new THREE.PointLight(0xf8c8dc, 1.2, 10);
+    const warmFill = new THREE.PointLight(0xf9d5bd, 1.3, 10);
     warmFill.position.set(0, -2, 3);
     scene.add(warmFill);
 
@@ -80,7 +80,7 @@ export const HeroScene: React.FC<HeroSceneProps> = ({ onTeddyClick }) => {
 
     // Floating 3D Flowers
     const flowers: { group: THREE.Group; initialY: number; speed: number; rotSpeed: { x: number; y: number; z: number } }[] = [];
-    const flowerColors = [0xf8c8dc, 0xd8c9f5, 0xefa6b8, 0xffe4e1];
+    const flowerColors = [0xf2a679, 0x84a98c, 0xe07a5f, 0xf9d5bd];
     const flowerCount = isMobile ? 6 : 9;
 
     for (let i = 0; i < flowerCount; i++) {

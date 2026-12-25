@@ -16,9 +16,7 @@ export const ComfortModal: React.FC<ComfortModalProps> = ({
   onClose,
   onTriggerAudio,
 }) => {
-  // Chocolate interaction state: eaten pieces
   const [eatenChocolates, setEatenChocolates] = useState<number[]>([]);
-  // Hug count
   const [extraHugs, setExtraHugs] = useState<number>(1);
   const [hugGiven, setHugGiven] = useState<boolean>(false);
 
@@ -28,10 +26,10 @@ export const ComfortModal: React.FC<ComfortModalProps> = ({
     if (!eatenChocolates.includes(index)) {
       setEatenChocolates([...eatenChocolates, index]);
       confetti({
-        particleCount: 20,
-        spread: 45,
+        particleCount: 22,
+        spread: 50,
         origin: { y: 0.6 },
-        colors: ['#D2691E', '#8B4513', '#F8C8DC'],
+        colors: ['#B56E4A', '#F2A679', '#E07A5F', '#FCF7F0'],
       });
     }
   };
@@ -41,32 +39,31 @@ export const ComfortModal: React.FC<ComfortModalProps> = ({
     setHugGiven(true);
     confetti({
       particleCount: 35,
-      spread: 60,
-      colors: ['#F8C8DC', '#EFA6B8', '#FFF8F0'],
+      spread: 65,
+      colors: ['#E07A5F', '#F2A679', '#84A98C', '#FCF7F0'],
     });
     setTimeout(() => setHugGiven(false), 2000);
   };
 
   const chocolatesList = [
-    { name: 'Warm Caramel', icon: '🍮', note: 'Sweet & buttery to melt away stress' },
-    { name: 'Dark Truffle', icon: '🍫', note: 'Rich cocoa rich in natural comfort' },
-    { name: 'Strawberry Cream', icon: '🍓', note: 'Soft, fruity hug in every bite' },
-    { name: 'Roasted Hazelnut', icon: '🌰', note: 'Cozy crunch for calm vibes' },
-    { name: 'Sea Salt Blossom', icon: '🌸', note: 'A pinch of bliss just for you' },
-    { name: 'Pure Love Ganache', icon: '💖', note: 'Specially made by me with all my love' },
+    { name: 'Honey Caramel', icon: '🍯', note: 'Golden & sweet for tired afternoons' },
+    { name: 'Dark Espresso', icon: '🍫', note: 'Deep cocoa wrapped in cozy warmth' },
+    { name: 'Cinnamon Cream', icon: '🍪', note: 'Feels like a freshly baked hug' },
+    { name: 'Toasted Almond', icon: '🌰', note: 'Gentle crunch, calm mood boost' },
+    { name: 'Vanilla Sea Salt', icon: '✨', note: 'A balanced bite of quiet bliss' },
+    { name: 'Warm Mocha Bite', icon: '☕', note: 'Saved specifically for you' },
   ];
 
   const appreciationPoints = [
-    "Even on the days you don't feel your best, you're still the most beautiful person in my world.",
-    "Your laugh is my favorite sound, but even your quietest sighs matter deeply to me.",
-    "You have a golden heart that radiates kindness everywhere, and today it's your turn to be spoiled.",
-    "I admire your courage, your gentle soul, and the way you make every room warmer.",
+    "You bring warmth into rooms without even trying — just by showing up as yourself.",
+    "Even when you feel low-energy or messy, you're still someone I genuinely look forward to talking to.",
+    "Your honesty and gentle heart are rare. Please never forget to be gentle with yourself too.",
+    "I admire how softly you care about the little details that most people rush right past.",
   ];
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#2A1E29]/60 backdrop-blur-md">
-        {/* Backdrop click */}
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#132129]/65 backdrop-blur-md">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -75,76 +72,67 @@ export const ComfortModal: React.FC<ComfortModalProps> = ({
           className="absolute inset-0"
         />
 
-        {/* Modal Window */}
         <motion.div
           initial={{ scale: 0.88, opacity: 0, y: 20 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
           exit={{ scale: 0.88, opacity: 0, y: 20 }}
           transition={{ type: 'spring', damping: 25, stiffness: 300 }}
-          className="relative w-full max-w-lg bg-gradient-to-b from-[#FFF8F0] to-[#FDEDF3] rounded-3xl p-6 sm:p-8 shadow-2xl border-2 border-[#F8C8DC] overflow-hidden z-10 max-h-[90vh] overflow-y-auto"
+          className="relative w-full max-w-lg paper-surface rounded-[32px] p-6 sm:p-8 shadow-2xl border-2 border-[#F2A679]/55 overflow-hidden z-10 max-h-[90vh] overflow-y-auto"
         >
-          {/* Close button */}
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#54354D]/10 hover:bg-[#54354D]/20 text-[#54354D] flex items-center justify-center transition-transform hover:scale-110 active:scale-95"
+            className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#2D2422]/10 hover:bg-[#2D2422]/20 text-[#2D2422] flex items-center justify-center transition-transform hover:scale-110 active:scale-95"
           >
-            <X size={20} />
+            <X size={19} />
           </button>
 
-          {/* Dynamic Content based on Option */}
           {selectedOption === 'hug' && (
             <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#F8C8DC]/50 flex items-center justify-center text-3xl animate-bounce">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#FBE4DD] flex items-center justify-center text-3xl animate-bounce">
                 🧸
               </div>
-              <span className="text-xs font-semibold tracking-wider uppercase text-[#EFA6B8] mb-1 block">
-                Warm Comfort Dispenser
+              <span className="text-xs font-bold tracking-wider uppercase text-[#C85F45] mb-1 block">
+                Warm Hug Dispenser
               </span>
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#54354D] mb-3">
-                A Giant Virtual Hug
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#2D2422] mb-3">
+                A Giant Squeeze
               </h3>
-              <p className="text-[#54354D]/85 text-base sm:text-lg leading-relaxed mb-6 font-medium">
-                "Close your eyes for a second. Imagine me holding you close and telling you that everything is going to be alright."
+              <p className="text-[#2D2422]/85 text-base sm:text-lg leading-relaxed mb-5 font-medium">
+                "Pause for five seconds. Drop your shoulders, breathe out slowly, and pretend I'm right there wrapping you up in a warm hug."
               </p>
 
-              <div className="p-4 rounded-2xl bg-white/70 border border-[#F8C8DC] mb-6 shadow-sm">
-                <p className="text-sm text-[#54354D]/80 italic">
-                  "Wrap your arms around yourself right now and squeeze. That tight squeeze is sponsored directly by my heart."
+              <div className="p-4 rounded-2xl bg-[#EEF4F0] border border-[#84A98C]/35 mb-6 shadow-sm">
+                <p className="text-sm text-[#2D2422]/80 italic">
+                  "Wrap your arms around yourself and give a real squeeze — that one officially counts from me."
                 </p>
               </div>
 
-              <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button
-                  onClick={handleSendExtraHug}
-                  className="w-full sm:w-auto px-6 py-3 rounded-full bg-gradient-to-r from-[#EFA6B8] to-[#F8C8DC] text-[#54354D] font-semibold text-sm shadow-md hover:shadow-lg transition-transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
-                >
-                  <Heart size={18} className="fill-[#54354D] text-[#54354D]" />
-                  {hugGiven ? 'Hug Sent to You! 🥰' : `Add Another Warm Squeeze (${extraHugs})`}
-                </button>
-              </div>
+              <button
+                onClick={handleSendExtraHug}
+                className="w-full sm:w-auto px-7 py-3.5 rounded-full bg-[#E07A5F] hover:bg-[#C85F45] text-[#FFFDF8] font-bold text-sm shadow-md hover:shadow-lg transition-all hover:scale-105 active:scale-95 inline-flex items-center justify-center gap-2"
+              >
+                <Heart size={17} className="fill-[#FFFDF8] text-[#FFFDF8]" />
+                {hugGiven ? 'Extra Hug Sent! 🧡' : `Add Another Squeeze (${extraHugs})`}
+              </button>
             </div>
           )}
 
           {selectedOption === 'chocolate' && (
             <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#EFA6B8]/20 flex items-center justify-center text-3xl">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#F9E8DA] flex items-center justify-center text-3xl">
                 🍫
               </div>
-              <span className="text-xs font-semibold tracking-wider uppercase text-[#EFA6B8] mb-1 block">
-                Zero Calorie • 100% Love
+              <span className="text-xs font-bold tracking-wider uppercase text-[#9B5C3A] mb-1 block">
+                Midnight Snack Box
               </span>
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#54354D] mb-3">
-                Chocolate Therapy
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#2D2422] mb-3">
+                Pick Your Treat
               </h3>
-              <p className="text-[#54354D]/90 text-base sm:text-lg leading-relaxed mb-5 font-medium">
-                "If chocolate could fix everything, I'd bring you an entire chocolate factory."
+              <p className="text-[#2D2422]/80 text-sm sm:text-base leading-relaxed mb-4">
+                "If I could hand over a whole bakery box right now, you'd get first pick of every single piece."
               </p>
 
-              <p className="text-xs text-[#54354D]/70 mb-3">
-                Tap each chocolate piece to take a bite:
-              </p>
-
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-6">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 mb-5">
                 {chocolatesList.map((choc, i) => {
                   const isEaten = eatenChocolates.includes(i);
                   return (
@@ -153,177 +141,174 @@ export const ComfortModal: React.FC<ComfortModalProps> = ({
                       onClick={() => handleEatChocolate(i)}
                       className={`p-3 rounded-2xl border text-left transition-all ${
                         isEaten
-                          ? 'bg-white/40 border-dashed border-[#F8C8DC] opacity-60'
-                          : 'bg-white/85 border-[#F8C8DC] shadow-sm hover:scale-105 hover:border-[#EFA6B8]'
+                          ? 'bg-[#F5ECE0]/50 border-dashed border-[#E07A5F]/30 opacity-60'
+                          : 'bg-[#FFFDF8] border-[#F2A679]/50 shadow-sm hover:scale-105 hover:border-[#E07A5F]'
                       }`}
                     >
                       <div className="flex items-center justify-between mb-1">
                         <span className="text-xl">{isEaten ? '✨' : choc.icon}</span>
-                        {isEaten && <Check size={14} className="text-[#EFA6B8]" />}
+                        {isEaten && <Check size={14} className="text-[#5F8467]" />}
                       </div>
-                      <p className="text-xs font-bold text-[#54354D] truncate">{choc.name}</p>
-                      <p className="text-[10px] text-[#54354D]/70 line-clamp-2">{choc.note}</p>
+                      <p className="text-xs font-bold text-[#2D2422] truncate">{choc.name}</p>
+                      <p className="text-[10px] text-[#2D2422]/65 line-clamp-2">{choc.note}</p>
                     </button>
                   );
                 })}
               </div>
 
-              <div className="text-xs text-[#54354D]/80 bg-white/60 p-2.5 rounded-xl border border-[#F8C8DC]/50">
+              <div className="text-xs text-[#2D2422]/80 bg-[#E6EFE8] p-2.5 rounded-xl border border-[#84A98C]/35">
                 {eatenChocolates.length === chocolatesList.length
-                  ? "🎉 You ate all of them! I promise real sweet treats are waiting for you too!"
-                  : `You've enjoyed ${eatenChocolates.length} of ${chocolatesList.length} treats.`}
+                  ? "Box cleared! Next time I owe you the real chocolate version too 🧡"
+                  : `You've picked ${eatenChocolates.length} of ${chocolatesList.length} cozy bites.`}
               </div>
             </div>
           )}
 
           {selectedOption === 'appreciation' && (
             <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#D8C9F5]/40 flex items-center justify-center text-3xl">
-                🌷
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#E6EFE8] flex items-center justify-center text-3xl">
+                🌻
               </div>
-              <span className="text-xs font-semibold tracking-wider uppercase text-[#EFA6B8] mb-1 block">
-                Pure Truth From My Heart
+              <span className="text-xs font-bold tracking-wider uppercase text-[#5F8467] mb-1 block">
+                Quiet Truths
               </span>
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#54354D] mb-4">
-                A Little Appreciation
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#2D2422] mb-4">
+                Honest Reminders
               </h3>
-              <p className="text-lg sm:text-xl font-handwriting text-[#54354D] leading-relaxed mb-6 bg-white/80 p-5 rounded-2xl border border-[#D8C9F5] shadow-sm">
-                "Even on the days you don't feel your best, you're still the most beautiful person in my world."
+              <p className="text-lg sm:text-xl font-handwriting text-[#2D2422] leading-relaxed mb-5 bg-[#FDEEE1] p-4 rounded-2xl border border-[#F2A679]/40">
+                "Even on your quietest, lowest-energy days, you're still really easy to appreciate."
               </p>
 
               <div className="space-y-2.5 text-left mb-6">
                 {appreciationPoints.map((point, idx) => (
                   <div
                     key={idx}
-                    className="flex items-start gap-3 p-3 rounded-xl bg-white/60 border border-[#F8C8DC]/60"
+                    className="flex items-start gap-3 p-3 rounded-xl bg-[#FFFDF8] border border-[#84A98C]/30"
                   >
-                    <Sparkles size={16} className="text-[#EFA6B8] shrink-0 mt-0.5" />
-                    <p className="text-xs sm:text-sm text-[#54354D]/90">{point}</p>
+                    <Sparkles size={16} className="text-[#E07A5F] shrink-0 mt-0.5" />
+                    <p className="text-xs sm:text-sm text-[#2D2422]/88">{point}</p>
                   </div>
                 ))}
               </div>
 
               <button
                 onClick={onClose}
-                className="w-full py-3 rounded-full bg-gradient-to-r from-[#D8C9F5] to-[#F8C8DC] text-[#54354D] font-semibold text-sm shadow hover:scale-105 transition-transform"
+                className="w-full py-3 rounded-full bg-[#5F8467] hover:bg-[#4B6B52] text-[#FFFDF8] font-bold text-sm shadow hover:scale-[1.02] transition-all"
               >
-                I Believe You 🥺💗
+                Okay, I'll Remember That 🧡
               </button>
             </div>
           )}
 
           {selectedOption === 'music' && (
             <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#D8C9F5]/50 flex items-center justify-center text-3xl">
-                🎵
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#E6EFE8] flex items-center justify-center text-3xl">
+                🎧
               </div>
-              <span className="text-xs font-semibold tracking-wider uppercase text-[#EFA6B8] mb-1 block">
-                Harmonic Sanctuary
+              <span className="text-xs font-bold tracking-wider uppercase text-[#5F8467] mb-1 block">
+                Gentle Ambience
               </span>
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#54354D] mb-3">
-                Peaceful Music
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#2D2422] mb-3">
+                Soft Lullaby Chimes
               </h3>
-              <p className="text-[#54354D]/85 text-sm sm:text-base mb-5">
-                Gentle, soothing melodies designed to calm your nerves, ease tension, and float you into comfort.
+              <p className="text-[#2D2422]/80 text-sm sm:text-base mb-5">
+                Light, warm chimes built right into this page to help the room feel calmer.
               </p>
 
-              <div className="p-4 rounded-2xl bg-white/80 border border-[#D8C9F5] mb-5 text-left space-y-3">
-                <div className="flex items-center justify-between">
+              <div className="p-4 rounded-2xl bg-[#FFFDF8] border border-[#84A98C]/35 mb-5 text-left space-y-3">
+                <div className="flex items-center justify-between gap-3">
                   <div>
-                    <h4 className="text-sm font-bold text-[#54354D]">Interactive Calming Lullaby</h4>
-                    <p className="text-xs text-[#54354D]/70">Soft pentatonic chime synthesizer</p>
+                    <h4 className="text-sm font-bold text-[#2D2422]">Evening Chime Loop</h4>
+                    <p className="text-xs text-[#2D2422]/65">Soft pentatonic tones</p>
                   </div>
                   <button
                     onClick={onTriggerAudio}
-                    className="px-4 py-2 rounded-full bg-[#EFA6B8] hover:bg-[#EB7EAE] text-white text-xs font-semibold shadow transition-transform hover:scale-105 active:scale-95"
+                    className="px-4 py-2 rounded-full bg-[#E07A5F] hover:bg-[#C85F45] text-[#FFFDF8] text-xs font-bold shadow transition-transform hover:scale-105 active:scale-95 shrink-0"
                   >
-                    Toggle Sound 🎶
+                    Play / Pause
                   </button>
                 </div>
-                <div className="border-t border-[#F8C8DC]/40 pt-3">
-                  <p className="text-xs text-[#54354D]/80">
-                    💡 <strong>Pro Tip:</strong> Put on comfortable headphones, turn down the lights, and close your eyes for 3 minutes.
+                <div className="border-t border-[#E07A5F]/15 pt-3">
+                  <p className="text-xs text-[#2D2422]/75">
+                    Tip: Dim the screen, lean back against your pillow, and breathe slowly for a couple minutes.
                   </p>
                 </div>
               </div>
 
               <button
                 onClick={onClose}
-                className="w-full py-3 rounded-full bg-[#FFF8F0] border-2 border-[#D8C9F5] text-[#54354D] font-semibold text-sm shadow-sm hover:bg-[#D8C9F5]/20 transition-colors"
+                className="w-full py-3 rounded-full bg-[#EEF4F0] border border-[#84A98C]/40 text-[#2D2422] font-semibold text-sm hover:bg-[#D8E6DC] transition-colors"
               >
-                Back to Comfort World
+                Back To Treat Jar
               </button>
             </div>
           )}
 
           {selectedOption === 'letter' && (
             <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#F8C8DC]/40 flex items-center justify-center text-3xl">
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#FBE4DD] flex items-center justify-center text-3xl">
                 💌
               </div>
-              <span className="text-xs font-semibold tracking-wider uppercase text-[#EFA6B8] mb-1 block">
-                Handwritten With Love
+              <span className="text-xs font-bold tracking-wider uppercase text-[#C85F45] mb-1 block">
+                Pocket Keepsake
               </span>
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#54354D] mb-3">
-                A Little Love Letter
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#2D2422] mb-3">
+                A Short Note For You
               </h3>
 
-              <div className="p-5 rounded-2xl bg-white/90 border-2 border-[#EFA6B8]/40 shadow-inner text-left font-handwriting text-xl sm:text-2xl text-[#54354D] leading-relaxed mb-6 relative">
-                <div className="absolute top-3 right-3 w-8 h-8 rounded-full bg-[#EFA6B8]/20 flex items-center justify-center text-xs font-sans text-[#EFA6B8] font-bold">
-                  💌
-                </div>
-                "My Sweet Girl,
+              <div className="p-5 rounded-2xl bg-[#FDEEE1]/70 border border-[#E07A5F]/30 shadow-inner text-left font-handwriting text-xl sm:text-2xl text-[#2D2422] leading-relaxed mb-6">
+                "Hey you,
                 <br /><br />
-                I wish I could be sitting right beside you, rubbing your back or gently holding a warm heating pad for you. Please remember to go gentle on yourself today. You are cherished beyond measure, and seeing you resting peacefully makes my heart happy.
+                I really hope today treats you gently. If anything hurts or feels overwhelming, you don't have to act tough. Rest, snack, drink warm water, and know someone is quietly rooting for you right now.
                 <br /><br />
-                Forever yours ❤️"
+                Always warmly yours 🧡"
               </div>
 
               <button
                 onClick={onClose}
-                className="w-full py-3 rounded-full bg-gradient-to-r from-[#EFA6B8] to-[#F8C8DC] text-[#54354D] font-semibold text-sm shadow hover:scale-105 transition-transform"
+                className="w-full py-3 rounded-full bg-[#E07A5F] hover:bg-[#C85F45] text-[#FFFDF8] font-bold text-sm shadow hover:scale-[1.02] transition-all"
               >
-                Keep This In My Heart 💖
+                Tuck This Note Away
               </button>
             </div>
           )}
 
           {selectedOption === 'rest' && (
             <div className="text-center">
-              <div className="w-16 h-16 mx-auto mb-4 rounded-full bg-[#D8C9F5]/30 flex items-center justify-center text-3xl">
-                💤
+              <div className="w-16 h-16 mx-auto mb-4 rounded-2xl bg-[#F5ECE0] flex items-center justify-center text-3xl">
+                🛌
               </div>
-              <span className="text-xs font-semibold tracking-wider uppercase text-[#EFA6B8] mb-1 block">
-                Official Certification
+              <span className="text-xs font-bold tracking-wider uppercase text-[#5F8467] mb-1 block">
+                Signed & Approved
               </span>
-              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#54354D] mb-3">
-                Permission To Do Absolutely Nothing
+              <h3 className="text-2xl sm:text-3xl font-serif font-bold text-[#2D2422] mb-3">
+                Official Day-Off Pass
               </h3>
 
-              <div className="p-6 rounded-2xl bg-white/85 border-2 border-dashed border-[#54354D]/30 mb-6 relative shadow-sm">
-                <div className="absolute -top-3 right-4 px-3 py-0.5 rounded-full bg-[#EFA6B8] text-white text-[10px] font-bold uppercase tracking-wider">
-                  Official Pass
+              <div className="p-6 rounded-2xl bg-[#FFFDF8] border-2 border-dashed border-[#84A98C]/60 mb-6 relative shadow-sm">
+                <div className="absolute -top-3 right-4 px-3 py-0.5 rounded-full bg-[#5F8467] text-[#FFFDF8] text-[10px] font-bold uppercase tracking-wider">
+                  Valid Today
                 </div>
 
-                <div className="flex items-center justify-center gap-2 mb-2 text-[#54354D]">
-                  <ShieldCheck size={24} className="text-[#EFA6B8]" />
-                  <h4 className="font-serif font-bold text-lg">Official Rest Waiver</h4>
+                <div className="flex items-center justify-center gap-2 mb-2 text-[#2D2422]">
+                  <ShieldCheck size={22} className="text-[#5F8467]" />
+                  <h4 className="font-serif font-bold text-lg">Zero-Guilt Rest Permit</h4>
                 </div>
 
-                <p className="text-base sm:text-lg font-medium text-[#54354D] mb-4">
-                  "Today's mission: No pressure, no expectations. Just you, your blanket, and some well-deserved rest."
+                <p className="text-sm sm:text-base font-medium text-[#2D2422]/88 mb-4">
+                  "The bearer of this pass is excused from productivity, rushing, and pretending to have endless energy."
                 </p>
 
-                <div className="inline-block px-4 py-1.5 rounded-lg border-2 border-[#D15374] text-[#D15374] font-bold text-xs uppercase tracking-widest rotate-[-3deg] shadow-sm">
-                  ✓ APPROVED WITH INFINITE LOVE
+                <div className="inline-block px-4 py-1.5 rounded-lg border-2 border-[#C85F45] text-[#C85F45] font-bold text-xs uppercase tracking-widest -rotate-2 shadow-sm">
+                  ✓ APPROVED WITH WARMTH
                 </div>
               </div>
 
               <button
                 onClick={onClose}
-                className="w-full py-3 rounded-full bg-gradient-to-r from-[#D8C9F5] to-[#F8C8DC] text-[#54354D] font-semibold text-sm shadow hover:scale-105 transition-transform"
+                className="w-full py-3 rounded-full bg-[#5F8467] hover:bg-[#4B6B52] text-[#FFFDF8] font-bold text-sm shadow hover:scale-[1.02] transition-all"
               >
-                I Am Going To Cozy Up Under The Blanket Now 🧸
+                Entering Blanket Mode Now ☁️
               </button>
             </div>
           )}

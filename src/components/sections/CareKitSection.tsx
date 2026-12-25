@@ -1,18 +1,14 @@
 import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Flame, Droplets, Coffee, Heart, Sparkles, RefreshCw } from 'lucide-react';
+import { Flame, Droplets, Coffee, Heart, Leaf, RefreshCw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
 export const CareKitSection: React.FC = () => {
-  // Water tracker
-  const [glassesDrank, setGlassesDrank] = useState<number>(2);
-
-  // Heating pad timer
+  const [glassesDrank, setGlassesDrank] = useState<number>(1);
+  const [presetMinutes, setPresetMinutes] = useState<number>(15);
   const [timerSeconds, setTimerSeconds] = useState<number>(15 * 60);
   const [isTimerRunning, setIsTimerRunning] = useState<boolean>(false);
-
-  // Mood selected
-  const [selectedMood, setSelectedMood] = useState<string | null>(null);
+  const [selectedMoodId, setSelectedMoodId] = useState<string | null>(null);
 
   useEffect(() => {
     let interval: number | null = null;
@@ -34,175 +30,229 @@ export const CareKitSection: React.FC = () => {
     return `${m}:${s < 10 ? '0' : ''}${s}`;
   };
 
+  const handleSelectPreset = (mins: number) => {
+    setIsTimerRunning(false);
+    setPresetMinutes(mins);
+    setTimerSeconds(mins * 60);
+  };
+
   const handleAddWater = () => {
-    if (glassesDrank < 8) {
+    if (glassesDrank < 6) {
       setGlassesDrank((prev) => prev + 1);
       confetti({
-        particleCount: 20,
-        spread: 45,
-        colors: ['#89CFF0', '#D8C9F5', '#FFFFFF'],
+        particleCount: 22,
+        spread: 50,
+        colors: ['#84A98C', '#CADBC8', '#F9D5BD', '#FFFFFF'],
       });
     }
   };
 
   const moods = [
     {
-      id: 'crampy',
-      label: 'Cramps hurt 😣',
-      reply: 'Take a warm heating pad, curl into a ball, and close your eyes. Your body is doing intense work, and I am sending you so much soothing energy.',
+      id: 'achy',
+      label: 'Body feels achy 😣',
+      reply: 'Wrap something warm around your tummy or back, stretch gently if it feels nice, and give yourself permission to move at half speed today.',
     },
     {
-      id: 'tired',
-      label: 'Super sleepy 🥱',
-      reply: 'Sleep is the best medicine today, my love. Don’t feel bad about sleeping in or taking 3 naps. The world can wait!',
+      id: 'drained',
+      label: 'Low battery 🥱',
+      reply: 'You do not have to earn rest. A cozy nap, a quiet show, or staring at the ceiling for twenty minutes all count as taking care of yourself.',
     },
     {
-      id: 'emotional',
-      label: 'A little emotional 🥺',
-      reply: 'Cry if you need to, complain as much as you want. Your emotions are completely valid and safe with me. I love you endlessly.',
+      id: 'sensitive',
+      label: 'Feeling tender 🥺',
+      reply: 'Every feeling gets a seat at the table here. You never have to explain it perfectly — I am just glad you exist exactly as you are.',
     },
     {
-      id: 'cuddle',
-      label: 'Just need hugs 🧸',
-      reply: 'Sending you the biggest virtual bear hug right now! Tucking you in with the fluffiest blanket.',
+      id: 'hungry',
+      label: 'Need snacks 🍪',
+      reply: 'Please go grab something genuinely tasty and comforting. Warm meals and sweet bites count as real self-care.',
+    },
+    {
+      id: 'hug',
+      label: 'Want a hug 🧸',
+      reply: 'Consider yourself officially tucked under the softest blanket with the biggest warm hug waiting with your name on it.',
     },
   ];
+
+  const activeMood = moods.find((m) => m.id === selectedMoodId);
 
   return (
     <section
       id="carekit"
-      className="relative py-20 px-4 sm:px-6 bg-gradient-to-b from-[#FFF8F0] to-[#FDEDF3] overflow-hidden"
+      className="relative py-24 px-4 sm:px-6 bg-gradient-to-b from-[#FDEEE1] via-[#FCF7F0] to-[#EEF4F0] overflow-hidden"
     >
-      <div className="max-w-5xl mx-auto relative z-10">
-        <div className="text-center mb-12">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel shadow-sm mb-3">
-            <Sparkles size={14} className="text-[#EFA6B8]" />
-            <span className="text-xs sm:text-sm font-semibold text-[#54354D] tracking-wide">
-              Girlfriend Care Package
+      <div className="max-w-6xl mx-auto relative z-10">
+        <div className="text-center mb-12 space-y-3">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E6EFE8] border border-[#84A98C]/40">
+            <Leaf size={14} className="text-[#5F8467]" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#5F8467]">
+              Little Practical Comforts
             </span>
           </div>
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#54354D]">
-            Your Little Comfort Station 🌸
+          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#2D2422]">
+            The Cozy <span className="italic font-normal text-[#C85F45]">Care Corner</span> 🍵
           </h2>
-          <p className="text-sm sm:text-base text-[#54354D]/75 max-w-lg mx-auto mt-2">
-            Practical little comforts to help ease cramps, stay hydrated, and feel comforted.
+          <p className="text-sm sm:text-base text-[#2D2422]/75 max-w-lg mx-auto">
+            Tiny tools to keep you warm, hydrated, and reminded that someone is looking out for you.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
-          {/* 1. Heating Pad Timer */}
-          <div className="glass-panel rounded-3xl p-6 border-2 border-[#F8C8DC] shadow-md flex flex-col justify-between text-center relative overflow-hidden">
-            <div>
-              <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#EFA6B8]/20 flex items-center justify-center text-[#EFA6B8]">
-                <Flame size={24} className={isTimerRunning ? 'animate-bounce text-[#FF4D79]' : ''} />
-              </div>
-              <h3 className="font-serif font-bold text-lg text-[#54354D] mb-1">
-                Warm Heating Pad Timer
-              </h3>
-              <p className="text-xs text-[#54354D]/75 mb-4">
-                Put your warm compress on your tummy or lower back and relax.
-              </p>
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          {/* 1. Warmth Timer */}
+          <div className="glass-panel rounded-3xl overflow-hidden border border-[#E07A5F]/25 shadow-md flex flex-col">
+            <div className="h-2 bg-gradient-to-r from-[#E07A5F] to-[#F2A679]" />
+            <div className="p-6 flex-1 flex flex-col justify-between text-center">
+              <div>
+                <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#FBE4DD] flex items-center justify-center text-[#C85F45]">
+                  <Flame size={23} className={isTimerRunning ? 'animate-pulse text-[#C85F45]' : ''} />
+                </div>
+                <h3 className="font-serif font-bold text-xl text-[#2D2422] mb-1">
+                  Heat Pack Timer
+                </h3>
+                <p className="text-xs text-[#2D2422]/70 mb-4">
+                  Pick a gentle pause and let the warmth soak in.
+                </p>
 
-              <div className="text-3xl font-mono font-bold text-[#54354D] my-3">
-                {formatTime(timerSeconds)}
+                {/* Preset Pills */}
+                <div className="flex items-center justify-center gap-1.5 mb-4">
+                  {[10, 15, 20].map((m) => (
+                    <button
+                      key={m}
+                      onClick={() => handleSelectPreset(m)}
+                      className={`px-3 py-1 rounded-full text-[11px] font-bold transition-all ${
+                        presetMinutes === m
+                          ? 'bg-[#E07A5F] text-[#FFFDF8]'
+                          : 'bg-[#F5ECE0] text-[#2D2422]/75 hover:bg-[#F9D5BD]/60'
+                      }`}
+                    >
+                      {m}m
+                    </button>
+                  ))}
+                </div>
+
+                <div className="text-4xl font-mono font-bold text-[#2D2422] tracking-wider my-3">
+                  {formatTime(timerSeconds)}
+                </div>
+              </div>
+
+              <div className="flex items-center justify-center gap-2 pt-3">
+                <button
+                  onClick={() => setIsTimerRunning(!isTimerRunning)}
+                  className="px-6 py-2.5 rounded-full bg-[#E07A5F] hover:bg-[#C85F45] text-[#FFFDF8] text-xs font-bold transition-all shadow-sm"
+                >
+                  {isTimerRunning ? 'Pause Timer' : timerSeconds === 0 ? 'Done! Warmth Sent' : `Start ${presetMinutes}m Pause`}
+                </button>
+                <button
+                  onClick={() => {
+                    setIsTimerRunning(false);
+                    setTimerSeconds(presetMinutes * 60);
+                  }}
+                  className="p-2.5 rounded-full bg-[#FFFDF8] hover:bg-[#FBE4DD] text-[#2D2422] transition-colors border border-[#E07A5F]/25"
+                  title="Reset timer"
+                >
+                  <RefreshCw size={14} />
+                </button>
               </div>
             </div>
+          </div>
 
-            <div className="flex items-center justify-center gap-2 pt-2">
+          {/* 2. Warm Sip Tracker */}
+          <div className="glass-panel rounded-3xl overflow-hidden border border-[#84A98C]/35 shadow-md flex flex-col">
+            <div className="h-2 bg-gradient-to-r from-[#5F8467] to-[#84A98C]" />
+            <div className="p-6 flex-1 flex flex-col justify-between text-center">
+              <div>
+                <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#E6EFE8] flex items-center justify-center text-[#5F8467]">
+                  <Droplets size={23} />
+                </div>
+                <h3 className="font-serif font-bold text-xl text-[#2D2422] mb-1">
+                  Warm Water & Tea
+                </h3>
+                <p className="text-xs text-[#2D2422]/70 mb-4">
+                  A few cozy sips help loosen tension and brighten your mood.
+                </p>
+
+                <div className="flex items-center justify-center gap-2 mb-3">
+                  {[...Array(6)].map((_, i) => (
+                    <span
+                      key={i}
+                      className={`w-8 h-10 rounded-xl border flex items-center justify-center text-sm transition-all ${
+                        i < glassesDrank
+                          ? 'bg-[#E6EFE8] border-[#84A98C] text-[#2D2422] shadow-sm scale-105'
+                          : 'bg-[#FFFDF8]/60 border-dashed border-[#84A98C]/45 text-transparent'
+                      }`}
+                    >
+                      🍵
+                    </span>
+                  ))}
+                </div>
+                <p className="text-[11px] font-semibold text-[#5F8467] mb-3">
+                  {glassesDrank} of 6 cozy cups finished
+                </p>
+              </div>
+
               <button
-                onClick={() => setIsTimerRunning(!isTimerRunning)}
-                className="px-5 py-2.5 rounded-full bg-[#EFA6B8] hover:bg-[#D15374] text-white text-xs font-bold transition-all shadow-sm"
+                onClick={handleAddWater}
+                disabled={glassesDrank >= 6}
+                className={`w-full py-2.5 rounded-full text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-1.5 border ${
+                  glassesDrank >= 6
+                    ? 'bg-[#E6EFE8] border-[#84A98C] text-[#5F8467] cursor-default'
+                    : 'bg-[#5F8467] hover:bg-[#4B6B52] border-[#5F8467] text-[#FFFDF8]'
+                }`}
               >
-                {isTimerRunning ? 'Pause' : 'Start 15m Relax'}
-              </button>
-              <button
-                onClick={() => {
-                  setIsTimerRunning(false);
-                  setTimerSeconds(15 * 60);
-                }}
-                className="p-2.5 rounded-full bg-white/80 hover:bg-white text-[#54354D] text-xs transition-colors border border-[#F8C8DC]"
-                title="Reset timer"
-              >
-                <RefreshCw size={14} />
+                <Coffee size={14} />
+                <span>{glassesDrank >= 6 ? 'All Hydrated & Cozy 🌿' : 'Log a Warm Cup'}</span>
               </button>
             </div>
           </div>
 
-          {/* 2. Hydration & Warm Tea Tracker */}
-          <div className="glass-panel rounded-3xl p-6 border-2 border-[#F8C8DC] shadow-md flex flex-col justify-between text-center">
-            <div>
-              <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#89CFF0]/20 flex items-center justify-center text-[#54354D]">
-                <Droplets size={24} className="text-[#89CFF0]" />
-              </div>
-              <h3 className="font-serif font-bold text-lg text-[#54354D] mb-1">
-                Warm Water & Tea Tracker
-              </h3>
-              <p className="text-xs text-[#54354D]/75 mb-4">
-                Warm fluids relax tense muscles and keep you feeling light.
-              </p>
+          {/* 3. Check-in Mood Box */}
+          <div className="glass-panel rounded-3xl overflow-hidden border border-[#F2A679]/40 shadow-md flex flex-col">
+            <div className="h-2 bg-gradient-to-r from-[#F2A679] to-[#E07A5F]" />
+            <div className="p-6 flex-1 flex flex-col justify-between text-center">
+              <div>
+                <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#FDEEE1] flex items-center justify-center text-[#C85F45]">
+                  <Heart size={22} className="fill-[#E07A5F] text-[#E07A5F]" />
+                </div>
+                <h3 className="font-serif font-bold text-xl text-[#2D2422] mb-1">
+                  Quick Mood Check-In
+                </h3>
+                <p className="text-xs text-[#2D2422]/70 mb-3">
+                  Tap whichever sounds closest to right now:
+                </p>
 
-              {/* Water glasses visual */}
-              <div className="flex items-center justify-center gap-1.5 mb-4">
-                {[...Array(6)].map((_, i) => (
-                  <span
-                    key={i}
-                    className={`w-7 h-9 rounded-lg border flex items-center justify-center text-xs transition-all ${
-                      i < glassesDrank
-                        ? 'bg-[#89CFF0]/40 border-[#89CFF0] text-[#54354D] font-bold shadow-sm'
-                        : 'bg-white/40 border-dashed border-[#F8C8DC] text-gray-300'
-                    }`}
-                  >
-                    {i < glassesDrank ? '💧' : ''}
-                  </span>
-                ))}
+                <div className="flex flex-wrap justify-center gap-1.5 mb-4">
+                  {moods.map((m) => (
+                    <button
+                      key={m.id}
+                      onClick={() => setSelectedMoodId(m.id)}
+                      className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-all border ${
+                        selectedMoodId === m.id
+                          ? 'bg-[#2D2422] text-[#FFFDF8] border-[#2D2422]'
+                          : 'bg-[#FFFDF8] hover:bg-[#FBE4DD] border-[#E07A5F]/25 text-[#2D2422]'
+                      }`}
+                    >
+                      {m.label}
+                    </button>
+                  ))}
+                </div>
               </div>
+
+              {activeMood ? (
+                <motion.div
+                  key={activeMood.id}
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  className="p-3.5 rounded-2xl bg-[#FFFDF8] border border-[#E07A5F]/35 text-xs text-[#2D2422]/90 text-left leading-relaxed shadow-sm"
+                >
+                  "{activeMood.reply}"
+                </motion.div>
+              ) : (
+                <div className="p-3 rounded-2xl bg-[#F5ECE0]/60 border border-dashed border-[#E07A5F]/30 text-[11px] text-[#2D2422]/55 italic">
+                  A warm little reply is waiting when you pick one.
+                </div>
+              )}
             </div>
-
-            <button
-              onClick={handleAddWater}
-              disabled={glassesDrank >= 6}
-              className="w-full py-2.5 rounded-full bg-white/90 hover:bg-white border border-[#89CFF0] text-[#54354D] text-xs font-bold transition-all shadow-sm flex items-center justify-center gap-1.5"
-            >
-              <Coffee size={14} className="text-[#89CFF0]" />
-              <span>{glassesDrank >= 6 ? 'Hydration Champion! 🌸' : 'I Drank a Warm Glass 🍵'}</span>
-            </button>
-          </div>
-
-          {/* 3. Real-Time Mood Hug Box */}
-          <div className="glass-panel rounded-3xl p-6 border-2 border-[#F8C8DC] shadow-md flex flex-col justify-between text-center">
-            <div>
-              <div className="w-12 h-12 mx-auto mb-3 rounded-2xl bg-[#D8C9F5]/30 flex items-center justify-center text-[#54354D]">
-                <Heart size={24} className="text-[#EFA6B8] fill-[#EFA6B8]" />
-              </div>
-              <h3 className="font-serif font-bold text-lg text-[#54354D] mb-1">
-                How Are You Feeling Right Now?
-              </h3>
-              <p className="text-xs text-[#54354D]/75 mb-3">
-                Tap whichever resonates with you right now:
-              </p>
-
-              <div className="grid grid-cols-2 gap-2 mb-3">
-                {moods.map((m) => (
-                  <button
-                    key={m.id}
-                    onClick={() => setSelectedMood(m.reply)}
-                    className="p-2 rounded-xl text-left text-xs bg-white/80 hover:bg-white border border-[#F8C8DC] hover:border-[#EFA6B8] text-[#54354D] font-semibold transition-all"
-                  >
-                    {m.label}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            {selectedMood && (
-              <motion.div
-                initial={{ opacity: 0, scale: 0.95 }}
-                animate={{ opacity: 1, scale: 1 }}
-                className="p-3 rounded-xl bg-white/90 border border-[#EFA6B8] text-xs text-[#54354D] text-left leading-relaxed shadow-sm italic"
-              >
-                "{selectedMood}"
-              </motion.div>
-            )}
           </div>
         </div>
       </div>

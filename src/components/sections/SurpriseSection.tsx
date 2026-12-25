@@ -32,55 +32,66 @@ export const SurpriseSection: React.FC = () => {
   return (
     <section
       id="surprise"
-      className="relative py-24 sm:py-32 px-4 sm:px-6 bg-gradient-to-b from-[#FFF8F0] via-[#FDEDF3] to-[#FFF8F0] overflow-hidden"
+      className="relative py-24 sm:py-32 px-4 sm:px-6 bg-gradient-to-b from-[#FDEEE1] via-[#FCF7F0] to-[#EEF4F0] overflow-hidden"
     >
-      {/* Background glow orb */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] rounded-full bg-gradient-to-tr from-[#F8C8DC]/30 via-[#EFA6B8]/20 to-[#D8C9F5]/30 blur-3xl pointer-events-none" />
+      <div className="absolute top-1/2 right-10 -translate-y-1/2 w-[500px] h-[500px] rounded-full bg-gradient-to-tr from-[#F9D5BD]/40 via-[#CADBC8]/30 to-[#E07A5F]/15 blur-3xl pointer-events-none" />
 
-      <div className="max-w-4xl mx-auto relative z-10 text-center">
-        {/* Section Header */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel shadow-sm mb-4">
-          <Gift size={15} className="text-[#EFA6B8]" />
-          <span className="text-xs sm:text-sm font-semibold text-[#54354D] tracking-wide">
-            A Special Digital Present
-          </span>
-        </div>
+      <div className="max-w-6xl mx-auto relative z-10">
+        {/* Side-by-side 2-Column Stage */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
+          {/* Left Copy Column */}
+          <div className="lg:col-span-5 text-center lg:text-left space-y-5">
+            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#E6EFE8] border border-[#84A98C]/40">
+              <Gift size={14} className="text-[#5F8467]" />
+              <span className="text-xs font-bold uppercase tracking-wider text-[#5F8467]">
+                Wrapped In Warm Satin
+              </span>
+            </div>
 
-        <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#54354D] tracking-tight mb-4">
-          There's something I want you to remember... 🎁
-        </h2>
+            <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#2D2422] tracking-tight leading-tight">
+              I saved one more{' '}
+              <span className="italic font-normal text-[#C85F45]">little gift</span> for you 🎁
+            </h2>
 
-        <p className="text-base sm:text-lg text-[#54354D]/80 max-w-xl mx-auto font-sans mb-8">
-          A handcrafted gift box wrapped with satin ribbons and bursting with warm love. Click the 3D box below to reveal what’s waiting inside.
-        </p>
+            <p className="text-base sm:text-lg text-[#2D2422]/78 font-sans leading-relaxed">
+              No wrapping paper to clean up — just untie the cream ribbon on the 3D box (or tap the button below) to open a fresh little promise.
+            </p>
 
-        {/* 3D Gift Box Stage */}
-        <div className="relative glass-panel rounded-3xl p-4 sm:p-6 border-2 border-[#F8C8DC]/80 shadow-2xl overflow-hidden max-w-2xl mx-auto mb-8">
-          {/* Subtle click guide */}
-          <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full bg-white/80 backdrop-blur-sm border border-[#F8C8DC] text-xs font-semibold text-[#54354D] shadow-sm flex items-center gap-1.5 pointer-events-none">
-            <Sparkles size={13} className="text-[#EFA6B8]" />
-            <span>Click directly on the box to untie the ribbon!</span>
+            <div className="pt-2 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center lg:items-start gap-3">
+              <button
+                onClick={handleManualOpenClick}
+                className="w-full sm:w-auto px-8 py-4 rounded-full bg-[#E07A5F] hover:bg-[#C85F45] text-[#FFFDF8] font-bold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-[1.03] active:scale-95 inline-flex items-center justify-center gap-2.5"
+              >
+                <Heart size={18} className="fill-[#FFFDF8] text-[#FFFDF8]" />
+                <span>Untie The Ribbon</span>
+              </button>
+            </div>
+
+            <p className="text-xs text-[#2D2422]/60 flex items-center justify-center lg:justify-start gap-1.5">
+              <Sparkles size={13} className="text-[#E07A5F]" />
+              <span>You can tap directly on the 3D gift box too!</span>
+            </p>
           </div>
 
-          <SceneViewport
-            fallback={<GiftBoxFallback onClick={handleBoxOpen} />}
-            className="w-full min-h-[340px] sm:min-h-[420px] md:min-h-[480px]"
-          >
-            <GiftBoxScene ref={giftBoxHandleRef} onBoxOpen={handleBoxOpen} />
-          </SceneViewport>
-        </div>
+          {/* Right 3D Box Stage */}
+          <div className="lg:col-span-7">
+            <div className="relative glass-panel rounded-[36px] p-4 sm:p-6 border-2 border-[#84A98C]/35 shadow-2xl overflow-hidden">
+              <div className="absolute top-4 left-1/2 -translate-x-1/2 z-10 px-4 py-1.5 rounded-full bg-[#FFFDF8]/90 backdrop-blur-sm border border-[#E07A5F]/25 text-xs font-semibold text-[#2D2422] shadow-sm flex items-center gap-1.5 pointer-events-none whitespace-nowrap">
+                <Sparkles size={13} className="text-[#E07A5F]" />
+                <span>Click the gift box to pop the lid!</span>
+              </div>
 
-        {/* Fallback button if she prefers button click */}
-        <button
-          onClick={handleManualOpenClick}
-          className="px-8 py-4 rounded-full bg-gradient-to-r from-[#EFA6B8] via-[#F8C8DC] to-[#EFA6B8] text-[#54354D] font-bold text-base shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 active:scale-95 inline-flex items-center gap-2 border border-white"
-        >
-          <Heart size={18} className="fill-[#54354D] text-[#54354D]" />
-          <span>Tap Here To Open Present</span>
-        </button>
+              <SceneViewport
+                fallback={<GiftBoxFallback onClick={handleBoxOpen} />}
+                className="w-full min-h-[340px] sm:min-h-[420px] md:min-h-[460px]"
+              >
+                <GiftBoxScene ref={giftBoxHandleRef} onBoxOpen={handleBoxOpen} />
+              </SceneViewport>
+            </div>
+          </div>
+        </div>
       </div>
 
-      {/* Full-Screen Love Message Modal */}
       <SurpriseModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}

@@ -68,10 +68,10 @@ export function createCuteTeddyBear(): TeddyBearParts {
   });
 
   const heartMaterial = new THREE.MeshStandardMaterial({
-    color: 0xff4d79, // Vibrant soft rose
+    color: 0xe07a5f, // Sunset coral heart
     roughness: 0.25,
     metalness: 0.1,
-    emissive: 0xff1744,
+    emissive: 0xc85f45,
     emissiveIntensity: 0.35,
   });
 
@@ -231,7 +231,7 @@ export function createCuteTeddyBear(): TeddyBearParts {
   heart.rotation.x = 0.1;
   group.add(heart);
 
-  const heartLight = new THREE.PointLight(0xff4d79, 1.8, 3.5);
+  const heartLight = new THREE.PointLight(0xe07a5f, 1.8, 3.5);
   heartLight.position.set(0, 0.1, 1.0);
   group.add(heartLight);
 
@@ -312,7 +312,7 @@ export function createCuteTeddyBear(): TeddyBearParts {
 /**
  * Creates a delicate 3D flower blossom with petals and golden center
  */
-export function createFlowerMesh(color: number = 0xf8c8dc): THREE.Group {
+export function createFlowerMesh(color: number = 0xf2a679): THREE.Group {
   const flower = new THREE.Group();
 
   const petalGeom = new THREE.SphereGeometry(0.25, 16, 16);
@@ -361,7 +361,7 @@ export interface ButterflyInstance {
   update: (time: number, speed?: number) => void;
 }
 
-export function createButterfly(wingColor: number = 0xd8c9f5): ButterflyInstance {
+export function createButterfly(wingColor: number = 0x84a98c): ButterflyInstance {
   const group = new THREE.Group();
 
   // Body
@@ -444,14 +444,14 @@ export function create3DGiftBox(): GiftBoxParts {
   const group = new THREE.Group();
 
   const boxMat = new THREE.MeshStandardMaterial({
-    color: 0xefa6b8, // Rose pink box
-    roughness: 0.35,
-    metalness: 0.2,
+    color: 0x84a98c, // Botanical sage satin box
+    roughness: 0.32,
+    metalness: 0.22,
   });
 
   const ribbonMat = new THREE.MeshStandardMaterial({
-    color: 0xfff8f0, // Cream satin ribbon
-    roughness: 0.3,
+    color: 0xf2a679, // Warm peach/gold ribbon
+    roughness: 0.28,
     metalness: 0.35,
   });
 
@@ -510,7 +510,7 @@ export function create3DGiftBox(): GiftBoxParts {
   group.add(lidGroup);
 
   // Glowing burst light inside box
-  const burstLight = new THREE.PointLight(0xff69b4, 0, 8);
+  const burstLight = new THREE.PointLight(0xf2a679, 0, 8);
   burstLight.position.set(0, 1.2, 0);
   group.add(burstLight);
 

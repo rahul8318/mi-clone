@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { Heart } from 'lucide-react';
+import { Sparkles, ArrowUpRight } from 'lucide-react';
 import { ComfortModal, ComfortOptionType } from '../modals/ComfortModal';
 
 interface ComfortMenuSectionProps {
@@ -13,139 +13,148 @@ export const ComfortMenuSection: React.FC<ComfortMenuSectionProps> = ({ onTrigge
   const menuItems = [
     {
       id: 'hug' as ComfortOptionType,
-      title: 'A Virtual Hug',
+      code: '01',
+      title: 'A Giant Squeeze',
       icon: '🧸',
-      tagline: 'Warm, tight, infinite squeezes',
-      preview: 'Imagine me holding you close and telling you that everything is going to be alright.',
-      bgGradient: 'from-[#F8C8DC]/40 to-[#FDEDF3]',
-      accentColor: '#EFA6B8',
+      tagline: 'Warm & Unhurried',
+      preview: 'One click to borrow the tightest, calmest bear hug whenever your mind feels noisy.',
+      badgeClass: 'bg-[#FBE4DD] text-[#C85F45]',
+      accentBar: 'from-[#E07A5F] to-[#F2A679]',
     },
     {
       id: 'chocolate' as ComfortOptionType,
-      title: 'Chocolate Therapy',
+      code: '02',
+      title: 'Midnight Snack Box',
       icon: '🍫',
-      tagline: 'Zero calories, 100% endorphins',
-      preview: "If chocolate could fix everything, I'd bring you an entire chocolate factory.",
-      bgGradient: 'from-[#EFA6B8]/20 to-[#FFF8F0]',
-      accentColor: '#D15374',
+      tagline: 'Guilt-Free Treats',
+      preview: 'Six tiny virtual chocolates picked to match whatever cozy flavor you are craving right now.',
+      badgeClass: 'bg-[#F9E8DA] text-[#9B5C3A]',
+      accentBar: 'from-[#B56E4A] to-[#F2A679]',
     },
     {
       id: 'appreciation' as ComfortOptionType,
-      title: 'A Little Appreciation',
-      icon: '🌷',
-      tagline: 'Because you are breathtaking',
-      preview: "Even on the days you don't feel your best, you're still the most beautiful person in my world.",
-      bgGradient: 'from-[#D8C9F5]/40 to-[#FFF8F0]',
-      accentColor: '#BFA7EE',
+      code: '03',
+      title: 'Honest Reminders',
+      icon: '🌻',
+      tagline: 'Always True',
+      preview: "Little truths I've noticed about you that don't fade even when you're having an off day.",
+      badgeClass: 'bg-[#E6EFE8] text-[#5F8467]',
+      accentBar: 'from-[#84A98C] to-[#CADBC8]',
     },
     {
       id: 'music' as ComfortOptionType,
-      title: 'Some Peaceful Music',
-      icon: '🎵',
-      tagline: 'Melodies for your calm soul',
-      preview: 'Dreamy gentle chime chords and soft sound waves to soothe any cramps or tension.',
-      bgGradient: 'from-[#D8C9F5]/30 to-[#FDEDF3]',
-      accentColor: '#9C84D4',
+      code: '04',
+      title: 'Soft Lullaby Chimes',
+      icon: '🎧',
+      tagline: 'Gentle Sound',
+      preview: 'Quiet, floating pentatonic tones to slow your breathing and soften a tired evening.',
+      badgeClass: 'bg-[#E6EFE8] text-[#5F8467]',
+      accentBar: 'from-[#5F8467] to-[#84A98C]',
     },
     {
       id: 'letter' as ComfortOptionType,
-      title: 'A Love Letter',
+      code: '05',
+      title: 'A Pocket Love Note',
       icon: '💌',
-      tagline: 'Pouring my heart on paper',
-      preview: 'A personalized note to remind you how deeply and unconditionally you are adored.',
-      bgGradient: 'from-[#F8C8DC]/40 to-[#FFF8F0]',
-      accentColor: '#EFA6B8',
+      tagline: 'Sealed Warmly',
+      preview: 'A shorter keepsake note to open whenever you just want to feel someone sitting beside you.',
+      badgeClass: 'bg-[#FBE4DD] text-[#C85F45]',
+      accentBar: 'from-[#E07A5F] to-[#E89B82]',
     },
     {
       id: 'rest' as ComfortOptionType,
-      title: 'Permission To Do Nothing',
-      icon: '💤',
-      tagline: 'Guilt-free blanket mode activated',
-      preview: "Today's mission: No pressure, no expectations. Just you, your blanket, and some well-deserved rest.",
-      bgGradient: 'from-[#FFF8F0] to-[#D8C9F5]/30',
-      accentColor: '#54354D',
+      code: '06',
+      title: 'Official Day-Off Pass',
+      icon: '🛌',
+      tagline: 'Signed & Approved',
+      preview: 'Full permission to ignore the to-do list, wrap up in your favorite hoodie, and recharge.',
+      badgeClass: 'bg-[#F5ECE0] text-[#4A3C38]',
+      accentBar: 'from-[#8E7A72] to-[#F2A679]',
     },
   ];
 
   return (
     <section
       id="menu"
-      className="relative py-24 sm:py-32 px-4 sm:px-6 bg-gradient-to-b from-[#FFF8F0] via-[#FDEDF3] to-[#FFF8F0] overflow-hidden"
+      className="relative py-24 sm:py-32 px-4 sm:px-6 bg-gradient-to-b from-[#EEF4F0] via-[#FCF7F0] to-[#FDEEE1] overflow-hidden"
     >
-      {/* Background glow */}
-      <div className="absolute top-1/3 -right-20 w-80 h-80 rounded-full bg-[#F8C8DC]/25 blur-3xl pointer-events-none" />
-      <div className="absolute bottom-1/3 -left-20 w-80 h-80 rounded-full bg-[#D8C9F5]/30 blur-3xl pointer-events-none" />
+      <div className="absolute top-1/3 -right-20 w-80 h-80 rounded-full bg-[#F9D5BD]/35 blur-3xl pointer-events-none" />
+      <div className="absolute bottom-1/3 -left-20 w-80 h-80 rounded-full bg-[#CADBC8]/35 blur-3xl pointer-events-none" />
 
       <div className="max-w-6xl mx-auto relative z-10">
-        {/* Title */}
-        <div className="text-center mb-12 sm:mb-16">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full glass-panel shadow-sm mb-4">
-            <Heart size={15} className="text-[#EFA6B8] fill-[#EFA6B8]" />
-            <span className="text-xs sm:text-sm font-semibold text-[#54354D] tracking-wide">
-              Self-Care Menu On Demand
+        {/* Centered Header */}
+        <div className="text-center mb-12 sm:mb-16 space-y-3">
+          <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-[#FBE4DD] border border-[#E07A5F]/25">
+            <Sparkles size={14} className="text-[#C85F45]" />
+            <span className="text-xs font-bold uppercase tracking-wider text-[#C85F45]">
+              Pick Whatever Feels Good
             </span>
           </div>
 
-          <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#54354D] tracking-tight mb-4">
-            What does my princess need today? 💗
+          <h2 className="text-3xl sm:text-4xl md:text-5xl font-serif font-bold text-[#2D2422] tracking-tight">
+            Open Your Cozy <span className="italic font-normal text-[#C85F45]">Treat Jar</span> 🫙
           </h2>
 
-          <p className="text-base sm:text-lg text-[#54354D]/80 max-w-xl mx-auto font-sans">
-            Choose whatever your heart or body is craving right now. There are no limits — you can tap all of them.
+          <p className="text-base sm:text-lg text-[#2D2422]/75 max-w-xl mx-auto font-sans">
+            Tap any drawer below — take one, take three, or open every single one.
           </p>
         </div>
 
-        {/* 6 Interactive Cards Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        {/* Horizontal 2-Column Bento Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-5 sm:gap-6">
           {menuItems.map((item, index) => (
-            <motion.div
+            <motion.button
+              type="button"
               key={item.id}
-              initial={{ opacity: 0, y: 25 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5, delay: index * 0.1 }}
-              whileHover={{ y: -8, transition: { duration: 0.2 } }}
+              transition={{ duration: 0.45, delay: index * 0.07 }}
+              whileHover={{ y: -4, transition: { duration: 0.18 } }}
               onClick={() => setSelectedOption(item.id)}
-              className="group cursor-pointer rounded-3xl p-6 sm:p-7 glass-panel hover:glass-card shadow-md hover:shadow-xl transition-all duration-300 border-2 border-[#F8C8DC]/60 relative overflow-hidden flex flex-col justify-between"
+              className="text-left group relative rounded-3xl p-5 sm:p-6 glass-panel hover:glass-card shadow-sm hover:shadow-xl transition-all border border-[#E07A5F]/20 overflow-hidden flex items-start gap-4 sm:gap-5"
             >
-              {/* Subtle top corner gradient */}
+              {/* Thin left gradient indicator */}
               <div
-                className={`absolute -top-12 -right-12 w-32 h-32 rounded-full bg-gradient-to-br ${item.bgGradient} blur-xl group-hover:scale-150 transition-transform duration-500 pointer-events-none`}
+                className={`absolute left-0 top-0 bottom-0 w-1.5 bg-gradient-to-b ${item.accentBar} opacity-75 group-hover:opacity-100 transition-opacity`}
               />
 
-              <div>
-                {/* Icon & Tagline */}
-                <div className="flex items-center justify-between mb-4">
-                  <div className="w-14 h-14 rounded-2xl bg-white/80 shadow-sm border border-[#F8C8DC] flex items-center justify-center text-3xl group-hover:scale-110 group-hover:rotate-6 transition-all duration-300">
-                    {item.icon}
+              {/* Icon tile */}
+              <div className="shrink-0 w-16 h-16 rounded-2xl bg-[#FFFDF8] shadow-sm border border-[#F2A679]/35 flex items-center justify-center text-3xl group-hover:scale-105 group-hover:-rotate-3 transition-transform duration-300">
+                {item.icon}
+              </div>
+
+              {/* Copy */}
+              <div className="flex-1 min-w-0">
+                <div className="flex items-center justify-between gap-2 mb-1.5">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <span className="text-[11px] font-bold text-[#2D2422]/45 font-mono">
+                      {item.code}
+                    </span>
+                    <span className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${item.badgeClass} truncate`}>
+                      {item.tagline}
+                    </span>
                   </div>
-                  <span className="text-[11px] font-semibold tracking-wider uppercase text-[#EFA6B8] px-3 py-1 rounded-full bg-white/70 border border-[#F8C8DC]/60">
-                    {item.tagline}
-                  </span>
+                  <ArrowUpRight
+                    size={18}
+                    className="text-[#E07A5F] shrink-0 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+                  />
                 </div>
 
-                {/* Title */}
-                <h3 className="font-serif font-bold text-xl sm:text-2xl text-[#54354D] mb-3 group-hover:text-[#D15374] transition-colors">
+                <h3 className="font-serif font-bold text-xl sm:text-2xl text-[#2D2422] mb-1.5 group-hover:text-[#C85F45] transition-colors">
                   {item.title}
                 </h3>
 
-                {/* Preview quote */}
-                <p className="text-sm text-[#54354D]/80 leading-relaxed font-sans line-clamp-3 mb-6">
-                  "{item.preview}"
+                <p className="text-sm text-[#2D2422]/75 leading-relaxed font-sans">
+                  {item.preview}
                 </p>
               </div>
-
-              {/* Action Link */}
-              <div className="pt-3 border-t border-[#F8C8DC]/40 flex items-center justify-between text-xs font-bold text-[#EFA6B8] group-hover:text-[#D15374]">
-                <span>Tap to Open Surprise ✨</span>
-                <span className="transform group-hover:translate-x-1.5 transition-transform">→</span>
-              </div>
-            </motion.div>
+            </motion.button>
           ))}
         </div>
       </div>
 
-      {/* Modal Popup for selected option */}
+      {/* Modal Popup */}
       <ComfortModal
         selectedOption={selectedOption}
         onClose={() => setSelectedOption(null)}

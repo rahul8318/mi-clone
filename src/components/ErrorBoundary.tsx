@@ -25,20 +25,20 @@ export class ErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="min-h-screen bg-[#FFF8F0] text-[#54354D] flex items-center justify-center p-6 text-center">
-          <div className="max-w-md rounded-3xl p-8 bg-white/85 border-2 border-[#F8C8DC] shadow-xl space-y-4">
-            <div className="w-14 h-14 mx-auto rounded-full bg-[#F8C8DC]/50 flex items-center justify-center">
-              <Heart size={28} className="text-[#EFA6B8] fill-[#EFA6B8]" />
+        <div className="min-h-screen bg-[#FCF7F0] text-[#2D2422] flex items-center justify-center p-6 text-center">
+          <div className="max-w-md rounded-3xl p-8 bg-[#FFFDF8] border-2 border-[#F2A679]/50 shadow-xl space-y-4">
+            <div className="w-14 h-14 mx-auto rounded-2xl bg-[#FBE4DD] flex items-center justify-center">
+              <Heart size={26} className="text-[#E07A5F] fill-[#E07A5F]" />
             </div>
             <h1 className="text-2xl font-serif font-bold">
-              Sending You a Warm Hug 💗
+              Sending You a Warm Hug 🧡
             </h1>
-            <p className="text-sm text-[#54354D]/80 leading-relaxed">
-              Your browser needed a little breather loading the 3D animations. Tap below to refresh gently.
+            <p className="text-sm text-[#2D2422]/75 leading-relaxed">
+              Your browser needed a quick breather loading the 3D scene. Tap below to refresh gently.
             </p>
             <button
               onClick={() => window.location.reload()}
-              className="px-6 py-3 rounded-full bg-gradient-to-r from-[#EFA6B8] to-[#F8C8DC] text-[#54354D] font-semibold text-sm shadow inline-flex items-center gap-2"
+              className="px-6 py-3 rounded-full bg-[#E07A5F] hover:bg-[#C85F45] text-[#FFFDF8] font-bold text-sm shadow inline-flex items-center gap-2"
             >
               <RefreshCw size={16} />
               <span>Reload Gently</span>

@@ -17,14 +17,13 @@ export const SurpriseModal: React.FC<SurpriseModalProps> = ({ isOpen, onClose, o
       particleCount: 60,
       spread: 90,
       origin: { y: 0.5 },
-      colors: ['#F8C8DC', '#EFA6B8', '#D8C9F5', '#FFF8F0'],
+      colors: ['#E07A5F', '#F2A679', '#84A98C', '#FCF7F0'],
     });
   };
 
   return (
     <AnimatePresence>
-      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#2A1E29]/75 backdrop-blur-lg">
-        {/* Backdrop click */}
+      <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-[#132129]/75 backdrop-blur-lg">
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
@@ -33,85 +32,79 @@ export const SurpriseModal: React.FC<SurpriseModalProps> = ({ isOpen, onClose, o
           className="absolute inset-0"
         />
 
-        {/* Modal Card */}
         <motion.div
-          initial={{ scale: 0.85, opacity: 0, y: 30 }}
+          initial={{ scale: 0.86, opacity: 0, y: 28 }}
           animate={{ scale: 1, opacity: 1, y: 0 }}
-          exit={{ scale: 0.85, opacity: 0, y: 30 }}
+          exit={{ scale: 0.86, opacity: 0, y: 28 }}
           transition={{ type: 'spring', damping: 22, stiffness: 280 }}
-          className="relative w-full max-w-xl bg-gradient-to-b from-[#FFF8F0] via-[#FDEDF3] to-[#F8C8DC]/30 rounded-3xl p-6 sm:p-10 shadow-2xl border-2 border-[#EFA6B8] overflow-hidden z-10 max-h-[92vh] overflow-y-auto"
+          className="relative w-full max-w-xl paper-surface rounded-[34px] p-6 sm:p-10 shadow-2xl border-2 border-[#F2A679]/60 overflow-hidden z-10 max-h-[92vh] overflow-y-auto"
         >
-          {/* Subtle glow circle behind modal */}
-          <div className="absolute -top-24 -left-24 w-60 h-60 rounded-full bg-[#EFA6B8]/30 blur-3xl pointer-events-none" />
-          <div className="absolute -bottom-24 -right-24 w-60 h-60 rounded-full bg-[#D8C9F5]/40 blur-3xl pointer-events-none" />
+          <div className="absolute -top-20 -left-20 w-56 h-56 rounded-full bg-[#F9D5BD]/40 blur-3xl pointer-events-none" />
+          <div className="absolute -bottom-20 -right-20 w-56 h-56 rounded-full bg-[#CADBC8]/40 blur-3xl pointer-events-none" />
 
-          {/* Close button */}
           <button
             onClick={onClose}
-            className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#54354D]/10 hover:bg-[#54354D]/20 text-[#54354D] flex items-center justify-center transition-transform hover:scale-110 active:scale-95"
+            className="absolute top-5 right-5 w-9 h-9 rounded-full bg-[#2D2422]/10 hover:bg-[#2D2422]/20 text-[#2D2422] flex items-center justify-center transition-transform hover:scale-110 active:scale-95"
           >
-            <X size={20} />
+            <X size={19} />
           </button>
 
           <div className="text-center relative">
-            <div className="inline-flex items-center justify-center w-16 h-16 rounded-full bg-gradient-to-tr from-[#EFA6B8] to-[#F8C8DC] shadow-md mb-4 text-3xl">
+            <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-[#FBE4DD] border border-[#E07A5F]/25 shadow-sm mb-4 text-3xl">
               🎁
             </div>
 
-            <span className="text-xs font-semibold tracking-widest uppercase text-[#EFA6B8] block mb-1">
-              Your Unwrapped Surprise
+            <span className="text-xs font-bold tracking-widest uppercase text-[#5F8467] block mb-1">
+              Ribbon Untied
             </span>
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-[#54354D] mb-6">
-              A Little Promise To You
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-serif font-bold text-[#2D2422] mb-6">
+              A Fresh Little Promise
             </h2>
 
-            {/* The Heartfelt Love Message */}
-            <div className="bg-white/85 p-6 sm:p-8 rounded-3xl border border-[#F8C8DC] shadow-inner mb-6 space-y-4 text-left">
-              <p className="text-base sm:text-lg text-[#54354D] leading-relaxed font-serif italic text-center text-[#54354D]">
-                "If I could make one wish today, it would be that you feel even half the happiness you bring into my life."
+            <div className="bg-[#FFFDF8] p-6 sm:p-8 rounded-3xl border border-[#E07A5F]/25 shadow-inner mb-6 space-y-4 text-left">
+              <p className="text-base sm:text-lg text-[#C85F45] leading-relaxed font-serif italic text-center">
+                "If I could pack one thing inside this box, it would be an instant calm button for every heavy hour."
               </p>
 
-              <div className="w-12 h-0.5 bg-[#EFA6B8]/40 mx-auto my-3" />
+              <div className="w-12 h-0.5 bg-[#84A98C]/50 mx-auto my-3" />
 
-              <p className="text-sm sm:text-base text-[#54354D]/90 leading-relaxed font-sans">
-                Take care of yourself, my love. Drink some water, get comfortable, eat something you enjoy, and remember that you are loved more than words can explain.
+              <p className="text-sm sm:text-base text-[#2D2422]/88 leading-relaxed font-sans">
+                Please promise you'll go softly on yourself today. Grab something warm to drink, eat something that genuinely makes you happy, and let yourself rest without guilt.
               </p>
 
-              <p className="text-sm sm:text-base text-[#54354D] font-medium leading-relaxed font-sans flex items-center gap-1.5">
-                And if today feels difficult, remember: you don't have to go through it alone. ❤️
+              <p className="text-sm sm:text-base text-[#2D2422] font-semibold leading-relaxed font-sans">
+                You're never a bother when you need a little extra care — not today, not ever. 🧡
               </p>
             </div>
 
-            {/* Quick 3 Reminders */}
             <div className="grid grid-cols-3 gap-2.5 mb-7">
-              <div className="p-3 rounded-2xl bg-white/70 border border-[#F8C8DC] flex flex-col items-center text-center">
-                <Droplets size={20} className="text-[#89CFF0] mb-1" />
-                <span className="text-xs font-bold text-[#54354D]">Drink Water</span>
-                <span className="text-[10px] text-[#54354D]/70">Hydrate your glow</span>
+              <div className="p-3 rounded-2xl bg-[#E6EFE8]/70 border border-[#84A98C]/35 flex flex-col items-center text-center">
+                <Droplets size={20} className="text-[#5F8467] mb-1" />
+                <span className="text-xs font-bold text-[#2D2422]">Warm Sips</span>
+                <span className="text-[10px] text-[#2D2422]/65">Water or tea</span>
               </div>
-              <div className="p-3 rounded-2xl bg-white/70 border border-[#F8C8DC] flex flex-col items-center text-center">
-                <Utensils size={20} className="text-[#EFA6B8] mb-1" />
-                <span className="text-xs font-bold text-[#54354D]">Eat Good Food</span>
-                <span className="text-[10px] text-[#54354D]/70">Treat your cravings</span>
+              <div className="p-3 rounded-2xl bg-[#FDEEE1] border border-[#F2A679]/45 flex flex-col items-center text-center">
+                <Utensils size={20} className="text-[#C85F45] mb-1" />
+                <span className="text-xs font-bold text-[#2D2422]">Real Food</span>
+                <span className="text-[10px] text-[#2D2422]/65">Whatever you crave</span>
               </div>
-              <div className="p-3 rounded-2xl bg-white/70 border border-[#F8C8DC] flex flex-col items-center text-center">
-                <Heart size={20} className="text-[#FF4D79] fill-[#FF4D79] mb-1" />
-                <span className="text-xs font-bold text-[#54354D]">Deep Rest</span>
-                <span className="text-[10px] text-[#54354D]/70">Let me pamper you</span>
+              <div className="p-3 rounded-2xl bg-[#FBE4DD] border border-[#E07A5F]/35 flex flex-col items-center text-center">
+                <Heart size={20} className="text-[#E07A5F] fill-[#E07A5F] mb-1" />
+                <span className="text-xs font-bold text-[#2D2422]">Slow Rest</span>
+                <span className="text-[10px] text-[#2D2422]/65">Zero rush today</span>
               </div>
             </div>
 
-            {/* Action Buttons */}
             <div className="flex flex-col sm:flex-row items-center justify-center gap-3">
               <button
                 onClick={() => {
                   handleCelebrate();
                   onClose();
                 }}
-                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-gradient-to-r from-[#EFA6B8] to-[#F8C8DC] text-[#54354D] font-bold text-sm shadow-md hover:shadow-lg transition-transform hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
+                className="w-full sm:w-auto px-8 py-3.5 rounded-full bg-[#E07A5F] hover:bg-[#C85F45] text-[#FFFDF8] font-bold text-sm shadow-md hover:shadow-lg transition-all hover:scale-105 active:scale-95 flex items-center justify-center gap-2"
               >
-                <Heart size={18} className="fill-[#54354D] text-[#54354D]" />
-                I Feel So Loved 🥺💗
+                <Heart size={17} className="fill-[#FFFDF8] text-[#FFFDF8]" />
+                Promise Kept 🧡
               </button>
 
               <button
@@ -119,9 +112,9 @@ export const SurpriseModal: React.FC<SurpriseModalProps> = ({ isOpen, onClose, o
                   onReopen();
                   onClose();
                 }}
-                className="w-full sm:w-auto px-5 py-3.5 rounded-full bg-white/80 border border-[#F8C8DC] text-[#54354D] font-semibold text-sm hover:bg-white transition-colors"
+                className="w-full sm:w-auto px-5 py-3.5 rounded-full bg-[#EEF4F0] hover:bg-[#D8E6DC] border border-[#84A98C]/40 text-[#2D2422] font-semibold text-sm transition-colors"
               >
-                Reopen Box 🎁
+                Wrap It Again
               </button>
             </div>
           </div>

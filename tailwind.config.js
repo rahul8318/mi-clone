@@ -7,44 +7,47 @@ export default {
   theme: {
     extend: {
       colors: {
-        blush: {
-          DEFAULT: '#F8C8DC',
-          50: '#FFF5F8',
-          100: '#FDEDF3',
-          200: '#F8C8DC',
-          300: '#F3A3C5',
-          400: '#EB7EAE',
+        coral: {
+          DEFAULT: '#E07A5F',
+          50: '#FDF3F0',
+          100: '#FBE4DD',
+          200: '#F4C1B1',
+          300: '#EC9D86',
+          400: '#E07A5F',
+          500: '#C85F45',
         },
-        lavender: {
-          DEFAULT: '#D8C9F5',
-          50: '#F8F5FE',
-          100: '#F0EBFC',
-          200: '#D8C9F5',
-          300: '#BFA7EE',
+        peach: {
+          DEFAULT: '#F9D5BD',
+          50: '#FEF9F4',
+          100: '#FDEEE1',
+          200: '#F9D5BD',
+          300: '#F2A679',
         },
-        cream: {
-          DEFAULT: '#FFF8F0',
+        sage: {
+          DEFAULT: '#84A98C',
+          50: '#F3F7F4',
+          100: '#E6EFE8',
+          200: '#CADBC8',
+          300: '#84A98C',
+          400: '#5F8467',
+        },
+        linen: {
+          DEFAULT: '#FCF7F0',
           50: '#FFFFFF',
-          100: '#FFF8F0',
-          200: '#FEEFD8',
+          100: '#FCF7F0',
+          200: '#F5ECE0',
         },
-        rose: {
-          DEFAULT: '#EFA6B8',
-          400: '#EFA6B8',
-          500: '#E47B95',
-          600: '#D15374',
-        },
-        plum: {
-          DEFAULT: '#54354D',
-          700: '#43293D',
-          800: '#341F2F',
-          900: '#241421',
+        espresso: {
+          DEFAULT: '#2D2422',
+          700: '#4A3C38',
+          800: '#2D2422',
+          900: '#1B1514',
         },
       },
       fontFamily: {
-        sans: ['Outfit', 'system-ui', 'sans-serif'],
-        handwriting: ['Caveat', 'Dancing Script', 'cursive'],
-        serif: ['"Playfair Display"', 'Georgia', 'serif'],
+        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+        handwriting: ['Kalam', 'cursive'],
+        serif: ['Fraunces', 'Georgia', 'serif'],
       },
       animation: {
         'float-slow': 'float 6s ease-in-out infinite',

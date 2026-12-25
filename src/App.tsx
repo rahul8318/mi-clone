@@ -29,7 +29,7 @@ export function App() {
 
   return (
     <ErrorBoundary>
-      <div className="min-h-screen bg-[#FFF8F0] text-[#54354D] relative selection:bg-[#F8C8DC] selection:text-[#54354D] overflow-x-hidden">
+      <div className="min-h-screen bg-[#FCF7F0] text-[#2D2422] relative selection:bg-[#F9D5BD] selection:text-[#2D2422] overflow-x-hidden">
         {/* Interactive Cursor Hearts Particle Trail */}
         <CursorHearts />
 

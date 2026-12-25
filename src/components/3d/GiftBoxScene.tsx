@@ -16,11 +16,11 @@ interface GiftBoxSceneProps {
 export const GiftBoxFallback: React.FC<{ onClick?: () => void }> = ({ onClick }) => (
   <div
     onClick={onClick}
-    className="w-full h-[340px] sm:h-[420px] md:h-[480px] flex flex-col items-center justify-center relative cursor-pointer select-none rounded-2xl bg-gradient-to-b from-[#FFF8F0]/60 via-[#FDEDF3]/75 to-[#F8C8DC]/30"
+    className="w-full h-[340px] sm:h-[420px] md:h-[460px] flex flex-col items-center justify-center relative cursor-pointer select-none rounded-[28px] bg-gradient-to-b from-[#FCF7F0]/70 via-[#E6EFE8]/75 to-[#F9D5BD]/40"
   >
     <div className="text-7xl sm:text-8xl animate-float-slow drop-shadow-md">🎁</div>
-    <p className="mt-4 text-xs font-semibold text-[#54354D]/75">
-      Tap to unwrap your surprise 💗
+    <p className="mt-4 text-xs font-semibold text-[#2D2422]/75">
+      Tap to untie your surprise 🧡
     </p>
   </div>
 );
@@ -82,14 +82,14 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
     }
     scene.add(keyLight);
 
-    const fillLight = new THREE.PointLight(0xf8c8dc, 1.6, 8);
+    const fillLight = new THREE.PointLight(0xf9d5bd, 1.6, 8);
     fillLight.position.set(-3, 2, 2);
     scene.add(fillLight);
 
     // Ground platform / pedestal
     const pedestalGeom = new THREE.CylinderGeometry(1.8, 2.0, 0.15, 32);
     const pedestalMat = new THREE.MeshStandardMaterial({
-      color: 0xfff0f5,
+      color: 0xfcf7f0,
       roughness: 0.3,
       metalness: 0.1,
     });
@@ -112,15 +112,15 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
     const burstItems: BurstItem[] = [];
 
     const heartMat = new THREE.MeshStandardMaterial({
-      color: 0xff3366,
+      color: 0xe07a5f,
       roughness: 0.2,
       metalness: 0.1,
-      emissive: 0xff1744,
-      emissiveIntensity: 0.5,
+      emissive: 0xc85f45,
+      emissiveIntensity: 0.45,
     });
 
     const petalMat = new THREE.MeshStandardMaterial({
-      color: 0xf8c8dc,
+      color: 0xf2a679,
       roughness: 0.3,
       side: THREE.DoubleSide,
     });
@@ -171,7 +171,7 @@ export const GiftBoxScene = forwardRef<GiftBoxHandle, GiftBoxSceneProps>(({ onBo
         particleCount: isMobile ? 30 : 50,
         spread: 70,
         origin: { y: 0.65 },
-        colors: ['#F8C8DC', '#D8C9F5', '#EFA6B8', '#FFF8F0', '#FF69B4'],
+        colors: ['#E07A5F', '#F2A679', '#84A98C', '#F9D5BD', '#FCF7F0'],
       });
     }
 

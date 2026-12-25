@@ -43,15 +43,15 @@ export const NightSkyScene: React.FC = () => {
     };
     renderer.domElement.addEventListener('webglcontextlost', handleContextLost, false);
 
-    // Deep starry lighting
-    const ambientLight = new THREE.AmbientLight(0x2a1e35, 1.5);
+    // Deep twilight teal lighting
+    const ambientLight = new THREE.AmbientLight(0x1b2e38, 1.6);
     scene.add(ambientLight);
 
-    const moonLight = new THREE.DirectionalLight(0xffeedd, 2.0);
+    const moonLight = new THREE.DirectionalLight(0xffe7c2, 2.0);
     moonLight.position.set(5, 5, 4);
     scene.add(moonLight);
 
-    const purpleGlow = new THREE.PointLight(0xd8c9f5, 1.8, 15);
+    const purpleGlow = new THREE.PointLight(0x84a98c, 1.8, 15);
     purpleGlow.position.set(-4, -2, 3);
     scene.add(purpleGlow);
 
@@ -92,17 +92,17 @@ export const NightSkyScene: React.FC = () => {
     // Central Glowing 3D Heart
     const heartGeom = createHeartGeometry(1.4, 0.6);
     const heartMat = new THREE.MeshStandardMaterial({
-      color: 0xff4d79,
-      roughness: 0.2,
+      color: 0xe07a5f,
+      roughness: 0.22,
       metalness: 0.15,
-      emissive: 0xd91448,
-      emissiveIntensity: 0.45,
+      emissive: 0xc85f45,
+      emissiveIntensity: 0.5,
     });
     const heartMesh = new THREE.Mesh(heartGeom, heartMat);
     heartMesh.position.set(0, -0.2, 0);
     scene.add(heartMesh);
 
-    const heartCenterLight = new THREE.PointLight(0xff4d79, 2.2, 6);
+    const heartCenterLight = new THREE.PointLight(0xf2a679, 2.3, 6);
     heartMesh.add(heartCenterLight);
 
     // Floating Stars

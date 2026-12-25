@@ -23,15 +23,15 @@ interface ComfortWorldSceneProps {
 export const ComfortWorldFallback: React.FC<{ onHugClick?: () => void }> = ({ onHugClick }) => (
   <div
     onClick={onHugClick}
-    className="w-full h-full min-h-[400px] sm:min-h-[500px] md:min-h-[600px] flex flex-col items-center justify-center relative cursor-pointer select-none rounded-2xl bg-gradient-to-b from-[#FFF8F0]/70 via-[#FDEDF3]/80 to-[#D8C9F5]/40 p-6 text-center"
+    className="w-full h-full min-h-[400px] sm:min-h-[500px] md:min-h-[580px] flex flex-col items-center justify-center relative cursor-pointer select-none rounded-[28px] bg-gradient-to-b from-[#FCF7F0]/75 via-[#FDEEE1]/80 to-[#CADBC8]/45 p-6 text-center"
   >
     <div className="flex items-center gap-4 text-4xl sm:text-5xl mb-4">
-      <span className="animate-float-slow">🌸</span>
+      <span className="animate-float-slow">🌼</span>
       <span className="text-7xl sm:text-8xl animate-pulse-subtle">🧸</span>
       <span className="animate-float-slow">🦋</span>
     </div>
-    <p className="text-sm font-semibold text-[#54354D]/80 max-w-xs">
-      Tap the button below to receive a giant warm hug 💗
+    <p className="text-sm font-semibold text-[#2D2422]/80 max-w-xs">
+      Tap the button below to wrap yourself in a warm hug 🧡
     </p>
   </div>
 );
@@ -91,11 +91,11 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
       }
       scene.add(sunLight);
 
-      const softLavenderLight = new THREE.PointLight(0xd8c9f5, 1.4, 12);
+      const softLavenderLight = new THREE.PointLight(0x84a98c, 1.4, 12);
       softLavenderLight.position.set(-4, 2, 3);
       scene.add(softLavenderLight);
 
-      const softBlushLight = new THREE.PointLight(0xf8c8dc, 1.4, 12);
+      const softBlushLight = new THREE.PointLight(0xf9d5bd, 1.5, 12);
       softBlushLight.position.set(4, -1, 3);
       scene.add(softBlushLight);
 
@@ -108,24 +108,24 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
       // Floating Interactive Heart following cursor
       const heartGeom = createHeartGeometry(0.55, 0.3);
       const heartMat = new THREE.MeshStandardMaterial({
-        color: 0xff4d79,
+        color: 0xe07a5f,
         roughness: 0.2,
         metalness: 0.15,
-        emissive: 0xff2a5f,
+        emissive: 0xc85f45,
         emissiveIntensity: 0.4,
       });
       const cursorHeart = new THREE.Mesh(heartGeom, heartMat);
       cursorHeart.position.set(0, 1.5, 1.5);
       scene.add(cursorHeart);
 
-      const cursorHeartLight = new THREE.PointLight(0xff4d79, 1.5, 4);
+      const cursorHeartLight = new THREE.PointLight(0xe07a5f, 1.6, 4);
       cursorHeart.add(cursorHeartLight);
 
       // Dreamy Animated Clouds in background
       const clouds: { group: THREE.Group; initialX: number; speed: number; y: number }[] = [];
       const cloudCount = isMobile ? 3 : 5;
       for (let i = 0; i < cloudCount; i++) {
-        const cloud = createCloudMesh(i % 2 === 0 ? 0xfff8f0 : 0xfdf0f5);
+        const cloud = createCloudMesh(i % 2 === 0 ? 0xfcf7f0 : 0xfdeee1);
         const x = (i - 2) * 2.8 + (Math.random() - 0.5) * 1;
         const y = 1.6 + (Math.random() - 0.5) * 1.5;
         const z = -2.5 - Math.random() * 2;
@@ -142,7 +142,7 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
 
       // Floating Flowers
       const flowers: { group: THREE.Group; initialPos: THREE.Vector3; speed: number }[] = [];
-      const flowerColors = [0xf8c8dc, 0xd8c9f5, 0xffb6c1, 0xffe4e1];
+      const flowerColors = [0xf2a679, 0x84a98c, 0xe07a5f, 0xf9d5bd];
       const flowerCount = isMobile ? 5 : 7;
       for (let i = 0; i < flowerCount; i++) {
         const flower = createFlowerMesh(flowerColors[i % flowerColors.length]);
@@ -163,7 +163,7 @@ export const ComfortWorldScene = forwardRef<ComfortWorldHandle, ComfortWorldScen
 
       // Fluttering 3D Butterflies
       const butterflies: { instance: ButterflyInstance; angle: number; radius: number; height: number; speed: number }[] = [];
-      const bColors = [0xd8c9f5, 0xf8c8dc, 0xffd1dc];
+      const bColors = [0x84a98c, 0xf2a679, 0xf9d5bd];
       for (let i = 0; i < 3; i++) {
         const b = createButterfly(bColors[i % bColors.length]);
         scene.add(b.group);

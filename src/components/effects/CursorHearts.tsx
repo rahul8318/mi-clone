@@ -21,8 +21,8 @@ export const CursorHearts: React.FC = () => {
     }
 
     let lastTime = 0;
-    const colors = ['#F8C8DC', '#D8C9F5', '#EFA6B8', '#FFB6C1', '#FFF0F5'];
-    const chars = ['💗', '✨', '🌸', '💖', '🤍'];
+    const colors = ['#E07A5F', '#F2A679', '#84A98C', '#F9D5BD', '#FCF7F0'];
+    const chars = ['🧡', '✨', '🌻', '🍃', '🤍'];
 
     const spawnParticle = (clientX: number, clientY: number) => {
       const id = Date.now() + Math.random();
@@ -80,7 +80,7 @@ export const CursorHearts: React.FC = () => {
             fontSize: `${p.size}px`,
             color: p.color,
             transform: 'translate(-50%, -50%)',
-            textShadow: '0 0 10px rgba(239, 166, 184, 0.7)',
+            textShadow: '0 0 10px rgba(224, 122, 95, 0.45)',
           }}
         >
           {p.char}
